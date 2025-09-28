@@ -1,0 +1,30 @@
+import { LangDictionaryEnum } from 'locales/dictionary';
+
+export default {
+  [LangDictionaryEnum.LOGIN_TITLE]: 'Login',
+  [LangDictionaryEnum.LOGIN_LABEL_PASSWORD]: 'Password',
+  [LangDictionaryEnum.LOGIN_LABEL_EMAIL]: 'Email',
+  [LangDictionaryEnum.LOGIN_FIELD_EMAIL]: 'Wrong Email',
+  [LangDictionaryEnum.LOGIN_FIELD_PASSWORD]: 'Wrong Password',
+  [LangDictionaryEnum.LOGIN_FIELD_GENERIC]: 'Login failed',
+  [LangDictionaryEnum.LOGIN_LINK_FORGOT_PASSWORD]: 'Forgot password?',
+  [LangDictionaryEnum.LOGIN_BUTTON_LOGIN]: 'Login',
+  [LangDictionaryEnum.LOGIN_LANDING_TEXT]: 'Hi, Welcome back',
+  [LangDictionaryEnum.FORGOT_PSW_TITLE]: 'Forgot your password?',
+  [LangDictionaryEnum.FORGOT_PSW_SUBTITLE]:
+    'Please enter the email address associated with your account and We will email you a link to reset your password.',
+  [LangDictionaryEnum.FORGOT_PSW_FIELD_EMAIL]: 'Email address',
+  [LangDictionaryEnum.FORGOT_PSW_BUTTON_SEND]: 'Send request',
+  [LangDictionaryEnum.FORGOT_PSW_LINK_LOGIN]: 'Return to login',
+  [LangDictionaryEnum.FORGOT_PSW_SENT_TITLE]: 'Email sent',
+  [LangDictionaryEnum.FORGOT_PSW_SENT_SUBTITLE]: 'Email with reset link sent.',
+  [LangDictionaryEnum.FORGOT_PSW_SENT_LINK_RESEND]: 'Resend',
+  [LangDictionaryEnum.RESET_PSW_TITLE]: 'Reset password',
+  [LangDictionaryEnum.RESET_PSW_SUBTITLE]: 'Set a new password',
+  [LangDictionaryEnum.RESET_PSW_FIELD_PSW]: 'New password',
+  [LangDictionaryEnum.RESET_PSW_FIELD_PSW_CONFIRM]: 'Confirm new password',
+  [LangDictionaryEnum.RESET_PSW_BUTTON_SEND]: 'Send',
+  [LangDictionaryEnum.RESET_PSW_DONE_TITLE]: 'Password reset done',
+  [LangDictionaryEnum.RESET_PSW_DONE_SUBTITLE]: 'Go back to login to login',
+  [LangDictionaryEnum.RESET_PSW_DONE_LINK_LOGIN]: 'Return to login',
+} as Record<LangDictionaryEnum, string>;

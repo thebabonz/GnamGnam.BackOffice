@@ -1,0 +1,11 @@
+/* scrollbar */
+/* @import 'simplebar-react/dist/simplebar.min.css'; */
+
+.modal_force_hide {
+  display: none;
+}
+
+.simplebar-placeholder {
+  width: auto !important;
+  display: none;
+}

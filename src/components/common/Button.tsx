@@ -1,0 +1,50 @@
+import { forwardRef } from 'react';
+
+import Box from '@mui/material/Box';
+import { useTheme } from '@mui/material/styles';
+import { StyledButton } from 'style/button';
+import { ButtonProps } from '@mui/material';
+
+export interface StyledButtonProps extends ButtonProps {
+  /* startIcon?: React.ReactElement | null;
+  endIcon?: React.ReactElement | null; */
+  // color?: ButtonColor;
+  // variant?: ButtonVariant;
+  soft?: boolean;
+}
+
+// ----------------------------------------------------------------------
+
+const Label = forwardRef<HTMLButtonElement, StyledButtonProps>(
+  ({ children, soft, /* startIcon, endIcon, */ sx, ...other }, ref) => {
+    const theme = useTheme();
+
+    /* const iconStyles = {
+      width: 16,
+      height: 16,
+      '& svg, img': { width: 1, height: 1, objectFit: 'cover' },
+    }; */
+
+    return (
+      <StyledButton
+        ref={ref}
+        component='span'
+        ownerState={{ soft: soft ?? false }}
+        sx={{
+          /* ...(startIcon && { pl: 0.75 }),
+          ...(endIcon && { pr: 0.75 }), */
+          ...sx,
+        }}
+        theme={theme}
+        {...other}>
+        {/* {startIcon && <Box sx={{ mr: 0.75, ...iconStyles }}> {startIcon} </Box>} */}
+
+        {children}
+
+        {/* {endIcon && <Box sx={{ ml: 0.75, ...iconStyles }}> {endIcon} </Box>} */}
+      </StyledButton>
+    );
+  },
+);
+
+export default Label;
