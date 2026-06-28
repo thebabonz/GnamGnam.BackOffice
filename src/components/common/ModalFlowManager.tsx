@@ -1,8 +1,10 @@
-import { Backdrop } from '@mui/material';
-import { useResponsive } from 'hooks/use-responsive';
-import { ReactNode, useMemo } from 'react';
-import React from 'react';
-import { useModalStore } from 'store/modalStore';
+import type { ReactNode} from 'react';
+
+import React, { useMemo } from 'react';
+
+import { useResponsive } from 'src/hooks/use-responsive';
+
+import { useModalStore } from 'src/store/modalStore';
 
 type PropsType = {
   showedIdx: number | null;
@@ -16,16 +18,14 @@ export default ({ showedIdx, modals }: PropsType) => {
   const { modal } = useModalStore();
   const lgUp = useResponsive('up', 'lg');
 
-  const globalModalShowed = useMemo(() => {
-    return modal != null;
-  }, [modal, lgUp]);
+  const globalModalShowed = useMemo(() => modal != null, [modal, lgUp]);
 
   return (
     <>
       {modal &&
         React.cloneElement(modal, {
           hideBackdrop: lgUp,
-        })}
+        } as any)}
       {modals?.map((m) => (
         <div key={`modal-${m.idx}`} className='MODAL_START'>
           {React.Children.map(m.element, (child) => {

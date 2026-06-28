@@ -1,4 +1,4 @@
-import { LangDictionaryEnum } from 'locales/dictionary';
+import { LangDictionaryEnum } from '../types';
 
 export default {
   [LangDictionaryEnum.LOGIN_TITLE]: 'Login',
@@ -27,4 +27,11 @@ export default {
   [LangDictionaryEnum.RESET_PSW_DONE_TITLE]: 'Password reset done',
   [LangDictionaryEnum.RESET_PSW_DONE_SUBTITLE]: 'Go back to login to login',
   [LangDictionaryEnum.RESET_PSW_DONE_LINK_LOGIN]: 'Return to login',
+  [LangDictionaryEnum.CHANGE_PWD_BUTTON_LABEL]: 'Change password',
+  [LangDictionaryEnum.CHANGE_PWD_TITLE]: 'Change your password',
+  [LangDictionaryEnum.CHANGE_PWD_FIELD_OLD_PSW]: 'Old password',
+  [LangDictionaryEnum.CHANGE_PWD_FIELD_NEW_PSW]: 'New password',
+  [LangDictionaryEnum.CHANGE_PWD_FIELD_PSW_CONFIRM]: 'Confirm new password',
+  [LangDictionaryEnum.CHANGE_PWD_BUTTON_SEND]: 'Change',
+  [LangDictionaryEnum.CHANGE_PWD_SUCCESS]: 'Password changed successfully',
 } as Record<LangDictionaryEnum, string>;

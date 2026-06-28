@@ -1,4 +1,4 @@
-import { LangDictionaryEnum } from 'locales/dictionary';
+import { LangDictionaryEnum } from '../types';
 
 export default {
   [LangDictionaryEnum.LOGIN_TITLE]: 'Login',
@@ -35,9 +35,17 @@ export default {
   [LangDictionaryEnum.CHANGE_TMP_PWD_DONE_TITLE]: 'Password impostata correttamente',
   [LangDictionaryEnum.CHANGE_TMP_PWD_DONE_SUBTITLE]: "Torna al login per effettuare l'accesso",
   [LangDictionaryEnum.CHANGE_TMP_PWD_DONE_LINK_LOGIN]: 'Ritorna al login',
+  [LangDictionaryEnum.ERROR_OLD_PASSWORD_REQUIRED]: 'Per favore inserisci la vecchia password',
   [LangDictionaryEnum.ERROR_NEW_PASSWORD_REQUIRED]: 'Per favore inserisci la nuova password',
   [LangDictionaryEnum.ERROR_NEW_PASSWORD_CONFIRM_REQUIRED]: 'Per favore conferma la password',
   [LangDictionaryEnum.ERROR_NEW_PASSWORD_CONFIRM_MUST_MATCH]: 'Le password devono corrispondere',
   [LangDictionaryEnum.ERROR_NEW_PASSWORD_EQUAL_NEW_PASSWORD]:
     'La nuova password non può essere uguale alla vecchia password',
+  [LangDictionaryEnum.CHANGE_PWD_BUTTON_LABEL]: 'Cambia password',
+  [LangDictionaryEnum.CHANGE_PWD_TITLE]: 'Cambia la tua password',
+  [LangDictionaryEnum.CHANGE_PWD_FIELD_OLD_PSW]: 'Vecchia password',
+  [LangDictionaryEnum.CHANGE_PWD_FIELD_NEW_PSW]: 'Nuova password',
+  [LangDictionaryEnum.CHANGE_PWD_FIELD_PSW_CONFIRM]: 'Conferma nuova password',
+  [LangDictionaryEnum.CHANGE_PWD_BUTTON_SEND]: 'Cambia',
+  [LangDictionaryEnum.CHANGE_PWD_SUCCESS]: 'Password modificata con successo',
 } as Record<LangDictionaryEnum, string>;

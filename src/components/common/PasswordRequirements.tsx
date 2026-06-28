@@ -1,15 +1,17 @@
-import { Stack, Typography } from '@mui/material';
+import type { Theme } from 'src/design';
+
 import { useState, useEffect } from 'react';
-import { LangDictionaryEnum, useTranslate } from 'locales';
-import { Theme } from '@mui/material/styles';
+
+import { useTranslate } from 'src/locales';
+import { Stack, Typography } from 'src/design';
+
 import LineListElem from './LineListElem';
 
 interface PwdReqListElemPropsType {
   label: string;
   isValid: boolean;
 }
-const PwdRequirementLineElem = ({ label, isValid }: PwdReqListElemPropsType) => {
-  return (
+const PwdRequirementLineElem = ({ label, isValid }: PwdReqListElemPropsType) => (
     <LineListElem
       icon={isValid ? 'material-symbols:check' : 'radix-icons:cross-2'}
       iconWidth={15}
@@ -19,7 +21,6 @@ const PwdRequirementLineElem = ({ label, isValid }: PwdReqListElemPropsType) => 
       <Typography variant='caption'>{label}</Typography>
     </LineListElem>
   );
-};
 
 interface PropsType {
   password: string;
@@ -50,19 +51,19 @@ export default function PasswordRequirements({ password }: PropsType) {
     <Stack spacing={1}>
       <PwdRequirementLineElem
         isValid={lengthValid}
-        label={'La password deve essere composta da almeno 8 caratteri'}
+        label="La password deve essere composta da almeno 8 caratteri"
       />
       <PwdRequirementLineElem
         isValid={numberValid}
-        label={'La password deve contenere almeno un numero'}
+        label="La password deve contenere almeno un numero"
       />
       <PwdRequirementLineElem
         isValid={capitalLetterValid}
-        label={'La password deve contenere almeno una lettera maiuscola'}
+        label="La password deve contenere almeno una lettera maiuscola"
       />
       <PwdRequirementLineElem
         isValid={specialCharacterValid}
-        label={'La password deve contenere almeno un carattere speciale'}
+        label="La password deve contenere almeno un carattere speciale"
       />
     </Stack>
   );

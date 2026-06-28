@@ -1,3 +1,3 @@
-import { BasePaginatedRequestType } from "api/common";
+import type { BasePaginatedRequestType } from 'src/api/common';
 
 export type RecipeExtractTaskPaginatedRequest = BasePaginatedRequestType; // & { };

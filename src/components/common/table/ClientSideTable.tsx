@@ -1,30 +1,7 @@
-import {
-  IconButton,
-  TableBody,
-  Table as MuiTable,
-  Tabs,
-  Tab,
-  TableContainer,
-  Tooltip,
-  alpha,
-} from '@mui/material';
-import Icon from '../Icon';
-import Scrollbar from '../Scrollbar';
-import TableSelectedAction from './TableSelectedAction';
-import TableHeadCustom from './TableHeadCustom';
-import TableEmptyRows from './TableEmptyRows';
-import TablePaginationCustom from './TablePaginationCustom';
-import TableNoData from './TableNoData';
-import { emptyRows } from './utils';
-import {
-  BaseTableFilterType,
-  ColumnDefType,
-  RowActionType,
-  SearchableSelectPropsType,
-  SortType,
-} from './types';
-import TableRow from './TableRow';
-import { useEffect, useMemo, useState } from 'react';
+import type { SortType, ColumnDefType, RowActionType, BaseTableFilterType, SearchableSelectPropsType } from './types';
+
+import { useState, useEffect } from 'react';
+
 import Table from './Table';
 
 type PropsType<T> = {
@@ -77,12 +54,6 @@ export default function ClientSideTable<T>({
     }
 
     const tmp = r.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
-    console.log(
-      'clientside row length',
-      tmp.length,
-      page * rowsPerPage,
-      page * rowsPerPage + rowsPerPage,
-    );
     setPageRows(tmp);
     setPageRowsBackup(tmp);
   }, [orderBy, order, rows.length, rowsPerPage, page]);

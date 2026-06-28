@@ -1,10 +1,9 @@
-import { Container } from "@mui/material";
-import ReportTemplateForm from "components/reportTemplates/ReportTemplateForm";
+import { Container } from 'src/design';
 
-export default () => {
-  return (
-    <Container>
-      <ReportTemplateForm></ReportTemplateForm>
-    </Container>
-  );
-};
+import ReportTemplateForm from 'src/components/reportTemplates/ReportTemplateForm';
+
+export default () => (
+  <Container>
+    <ReportTemplateForm />
+  </Container>
+);

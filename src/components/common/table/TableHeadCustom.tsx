@@ -1,11 +1,7 @@
-import Box from '@mui/material/Box';
-import TableRow from '@mui/material/TableRow';
-import Checkbox from '@mui/material/Checkbox';
-import TableHead from '@mui/material/TableHead';
-import TableCell from '@mui/material/TableCell';
-import { Theme, SxProps } from '@mui/material/styles';
-import TableSortLabel from '@mui/material/TableSortLabel';
-import { ColumnDefType } from './types';
+import type { ColumnDefType } from './types';
+import type { Theme, SxProps } from 'src/design';
+
+import { Box, TableRow, Checkbox, TableCell, TableHead, TableSortLabel } from 'src/design';
 
 // ----------------------------------------------------------------------
 
@@ -35,28 +31,16 @@ type Props<T> = {
   sx?: SxProps<Theme>;
 };
 
-export default function TableHeadCustom<T>({
-  order,
-  orderBy,
-  rowCount = 0,
-  columns,
-  selectable,
-  numSelected = 0,
-  onSort,
-  onSelectAllRows,
-  sx,
-}: Props<T>) {
+export default function TableHeadCustom<T>({ order, orderBy, rowCount = 0, columns, selectable, numSelected = 0, onSort, onSelectAllRows, sx }: Props<T>) {
   return (
     <TableHead sx={sx}>
       <TableRow>
         {onSelectAllRows && selectable && (
-          <TableCell padding='checkbox'>
+          <TableCell padding="checkbox">
             <Checkbox
               // indeterminate={!!numSelected && numSelected < rowCount}
               checked={!!rowCount && numSelected === rowCount}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                onSelectAllRows(event.target.checked)
-              }
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => onSelectAllRows(event.target.checked)}
             />
           </TableCell>
         )}
@@ -69,21 +53,15 @@ export default function TableHeadCustom<T>({
             sx={{
               width: headCell.width,
               minWidth: headCell.minWidth,
-              cursor: onSort ? 'pointer' : '',
+              cursor: headCell.sortable ? 'pointer' : '',
             }}
-            onClick={() => onSort?.(headCell.id)}>
-            {onSort && order != null ? (
-              <TableSortLabel
-                hideSortIcon
-                active={orderBy === headCell.id}
-                direction={orderBy === headCell.id ? order : 'asc'}>
+            onClick={() => (headCell.sortable ? onSort?.(headCell.id) : undefined)}
+          >
+            {headCell.sortable && order != null ? (
+              <TableSortLabel hideSortIcon active={orderBy === headCell.id} direction={orderBy === headCell.id ? order : 'asc'}>
                 {headCell.label}
 
-                {orderBy === headCell.id ? (
-                  <Box sx={{ ...visuallyHidden }}>
-                    {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
-                  </Box>
-                ) : null}
+                {orderBy === headCell.id ? <Box sx={{ ...visuallyHidden }}>{order === 'desc' ? 'sorted descending' : 'sorted ascending'}</Box> : null}
               </TableSortLabel>
             ) : (
               headCell.label
@@ -92,7 +70,7 @@ export default function TableHeadCustom<T>({
         ))}
 
         {/* Header per colonna azioni comuni*/}
-        <TableCell></TableCell>
+        <TableCell />
       </TableRow>
     </TableHead>
   );

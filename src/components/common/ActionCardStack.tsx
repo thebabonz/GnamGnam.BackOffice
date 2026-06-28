@@ -1,6 +1,8 @@
-import { Stack } from '@mui/material';
-import { useResponsive } from 'hooks/use-responsive';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
+import { useResponsive } from 'src/hooks/use-responsive';
+
+import { Stack } from 'src/design';
 
 type PropsType = {
   children: ReactNode;

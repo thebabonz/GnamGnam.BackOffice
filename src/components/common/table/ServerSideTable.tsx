@@ -1,34 +1,11 @@
-import {
-  IconButton,
-  TableBody,
-  Table as MuiTable,
-  Tabs,
-  Tab,
-  TableContainer,
-  Tooltip,
-  alpha,
-} from '@mui/material';
-import Icon from '../Icon';
-import Scrollbar from '../Scrollbar';
-import TableSelectedAction from './TableSelectedAction';
-import TableHeadCustom from './TableHeadCustom';
-import TableEmptyRows from './TableEmptyRows';
-import TablePaginationCustom from './TablePaginationCustom';
-import TableNoData from './TableNoData';
-import { emptyRows } from './utils';
-import {
-  BaseTableFilterType,
-  ColumnDefType,
-  RowActionType,
-  SearchableSelectPropsType,
-  SortType,
-} from './types';
-import TableRow from './TableRow';
-import { useEffect, useImperativeHandle, useMemo, useState } from 'react';
+import type { Paginated } from 'src/types/common';
+import type { SortType, ColumnDefType, RowActionType, BaseTableFilterType, SearchableSelectPropsType } from './types';
+
+import React, { useState, useEffect, useImperativeHandle } from 'react';
+
+import { convertParameterSortField } from 'src/utilities/funcUtils';
+
 import Table from './Table';
-import { Paginated } from 'types/common';
-import { BasePaginatedRequestType } from 'api/common';
-import React from 'react';
 
 export interface IServerSideTable {
   refreshDataFromScratch(): void;
@@ -41,8 +18,12 @@ type PropsType<T> = {
   fetchApi: (data: any) => Promise<Paginated<T>>;
   rowIdKey?: string;
   selectable?: boolean;
-  selected?: unknown[];
-  onSelectedRowsChanged?: (selected: unknown[]) => void;
+  rowDisabled?: (row: T) => boolean;
+  hideSelectedLabel?: boolean;
+  selected?: unknown[] | ((row: T) => boolean);
+  canSelectRow?: (selected: unknown, selectedRow: T, newVal: boolean) => boolean;
+  onSelectedRowsChanged?: (selected: unknown[], selectedRows: T[]) => void;
+  multirowsActions?: RowActionType<T[]>[] | ((selected: any[]) => RowActionType<T[]>[]);
   filters?: BaseTableFilterType[];
   filtersVal?: Record<string, unknown[]>;
   onFilterChanged?: (id: string, value: T[]) => void;
@@ -57,9 +38,13 @@ function InternalServerSideTable<T>(
     actions,
     fetchApi,
     rowIdKey = 'id',
+    rowDisabled,
     selectable = false,
+    hideSelectedLabel = false,
     selected = [],
+    canSelectRow,
     onSelectedRowsChanged,
+    multirowsActions,
     filters,
     filtersVal,
     onFilterChanged,
@@ -68,7 +53,7 @@ function InternalServerSideTable<T>(
     defaultPageRows = 5,
     searchableSelect,
   }: PropsType<T>,
-  ref: React.ForwardedRef<IServerSideTable>,
+  ref: React.ForwardedRef<IServerSideTable>
 ) {
   useEffect(() => {
     setRowsPerPage(defaultPageRows);
@@ -87,21 +72,15 @@ function InternalServerSideTable<T>(
   const [totalCount, setTotalCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const reloadData = () => {
-    return internalReloadData(page, rowsPerPage, orderBy, order, filtersVal);
-  };
+  const reloadData = () => internalReloadData(page, rowsPerPage, orderBy, order, filtersVal);
 
-  const reloadDataFromScratch = () => {
-    return internalReloadData(0, rowsPerPage, orderBy, order, filtersVal);
-  };
+  const reloadDataFromScratch = () => internalReloadData(0, rowsPerPage, orderBy, order, filtersVal);
 
   useImperativeHandle(ref, () => ({
     refreshDataFromScratch() {
-      console.log('Child Function reloadDataFromScratch Called');
       reloadDataFromScratch();
     },
     refreshData() {
-      console.log('Child Function reloadData Called');
       reloadData();
     },
   }));
@@ -143,9 +122,10 @@ function InternalServerSideTable<T>(
           break;
       }
     } else {
-      setOrderBy(id);
+      setOrderBy(convertParameterSortField(id));
       setOrder('asc');
     }
+    internalReloadData(page, rowsPerPage, convertParameterSortField(id), order, filtersVal);
   };
 
   return (
@@ -169,12 +149,21 @@ function InternalServerSideTable<T>(
       dense={internalDense}
       onChangeDense={(d) => setInternalDense(d)}
       selectable={selectable}
+      hideSelectedLabel={hideSelectedLabel}
       selected={selected}
+      canSelectRow={canSelectRow}
+      rowDisabled={rowDisabled}
       onSelectedRowsChanged={onSelectedRowsChanged}
+      multirowsActions={multirowsActions}
       filters={filters}
       hideColumnHeaders={hideColumnHeaders}
       filtersVal={filtersVal}
-      onFilterChanged={onFilterChanged}
+      onFilterChanged={(id: string, value: T[]) => {
+        if (onFilterChanged != null) {
+          setPage(0);
+          onFilterChanged(id, value);
+        }
+      }}
       searchableSelect={searchableSelect}
     />
   );

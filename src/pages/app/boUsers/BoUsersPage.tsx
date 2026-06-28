@@ -1,21 +1,28 @@
-import { Button, Container, useTheme } from "@mui/material";
-import api from "api";
-import ServerSideTable from "components/common/table/ServerSideTable";
-import {
-  BaseTableFilterType,
-  ColumnDefType,
-  RowActionType,
-  TabTableFilterType,
-  TableFilterType,
-} from "components/common/table/types";
-import useConfirm from "hooks/use-dialog";
-import { t } from "i18next";
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "store/authStore";
-import { useToastStore } from "store/toastStore";
-import { BoUserCmp } from "types/user";
-import urlUtils from "utilities/urlUtils";
+import type { BoUserCmpType } from 'src/types/boUsers';
+import type { ColumnDefType, RowActionType, TabTableFilterType, BaseTableFilterType } from 'src/components/common/table/types';
+
+import { t } from 'i18next';
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import { Button, useTheme } from 'src/design';
+
+import useConfirm from 'src/hooks/use-dialog';
+
+import api from 'src/api';
+import { Stack } from 'src/design';
+import urlUtils from 'src/utilities/urlUtils';
+import { LangDictionaryEnum } from 'src/locales';
+import { useAuthStore } from 'src/store/authStore';
+import { useToastStore } from 'src/store/toastStore';
+import { permissions } from 'src/utilities/permissionUtils';
+
+import PermissionCmp from 'src/components/PermissionCmp';
+import PageContainer from 'src/components/PageContainer';
+import { TableFilterType } from 'src/components/common/table/types';
+import ServerSideTable from 'src/components/common/table/ServerSideTable';
+
+import { BoUserRoleEnum, BO_USER_ROLES_NUM, BO_USER_ROLES_LABELS } from 'src/types/boUsers';
 
 export default () => {
   const { user } = useAuthStore();
@@ -39,22 +46,22 @@ export default () => {
     navigate(urlUtils.app.boUsers.add());
   };
 
-  const tableColumns: ColumnDefType<BoUserCmp>[] = [
+  const tableColumns: ColumnDefType<BoUserCmpType>[] = [
     {
-      id: "email",
-      label: t("Email"),
+      id: 'email',
+      label: t(LangDictionaryEnum.BO_USER_FIELD_EMAIL),
       render: (row) => row.email,
     },
     {
-      id: "role",
-      label: t("Ruolo"),
-      render: (row) => (row.role ? row.role : ""),
+      id: 'role',
+      label: t(LangDictionaryEnum.BO_USER_FIELD_ROLE),
+      render: (row) => (row.role ? t(BO_USER_ROLES_LABELS[row.role]) : ''),
     },
   ];
 
   const filters: BaseTableFilterType[] = [
     {
-      id: "type",
+      id: 'type',
       type: TableFilterType.TAB,
       values: [],
     } as TabTableFilterType,
@@ -63,69 +70,66 @@ export default () => {
   const tableRef = useRef<any>(null);
   const refreshTableData = () => tableRef.current?.refreshDataFromScratch();
 
-  const [getConfirmation, ConfirmationCmp] = useConfirm(
-    t("Attenzione"),
-    t("Continua")
-  );
+  const [getConfirmation, ConfirmationCmp] = useConfirm(t(LangDictionaryEnum.DIALOG_CONFIRM_ATTENTION), t(LangDictionaryEnum.DIALOG_CONFIRM_CONTINUE));
 
-  const getActions = (row: BoUserCmp) => {
-    const a: RowActionType<BoUserCmp>[] = [];
+  const getActions = (row: BoUserCmpType) => {
+    const a: RowActionType<BoUserCmpType>[] = [];
 
-    // if (permissions.boUsers.edit(user, row)) {
-    a.push({
-      label: t("Modifica"),
-      onClick: (row) => navigate(urlUtils.app.boUsers.edit(row.id)),
-    });
-    // }
+    if (permissions.boUsers.edit(user, row)) {
+      a.push({
+        label: t(LangDictionaryEnum.BO_USER_EDIT_BUTTON),
+        onClick: (r) => navigate(urlUtils.app.boUsers.edit(r.id)),
+      });
+    }
 
-    // if (permissions.boUsers.delete(user, row) && user?.id != row.id) {
-    a.push({
-      label: t("Elimina"),
-      sx: {
-        color: theme.palette.error.main,
-      },
-      onClick: (row) => {
-        getConfirmation(t("L'operazione è irriversibile. Continuare?")).then(
-          (res) => {
+    if (permissions.boUsers.delete(user, row) && user?.id != row.id) {
+      a.push({
+        label: t(LangDictionaryEnum.BO_USER_DELETE_BUTTON),
+        sx: {
+          color: theme.palette.error.main,
+        },
+        onClick: (r) => {
+          getConfirmation(t(LangDictionaryEnum.IRREVERSIBLE_OPERATION_DIALOGUE)).then((res) => {
             if (res == true) {
-              api.boUser.del(row.id).finally(() => {
+              api.boUsers.del(r.id).finally(() => {
                 refreshTableData();
               });
             }
-          }
-        );
-      },
-    });
-    // }
+          });
+        },
+      });
+    }
 
     return a;
   };
 
   return (
-    <Container>
+    <PageContainer>
       {ConfirmationCmp}
-      <ServerSideTable
-        ref={tableRef}
-        actions={getActions}
-        columns={tableColumns}
-        fetchApi={api.boUser.get}
-        filters={filters}
-        filtersVal={filtersVal}
-        hideColumnHeaders={false}
-        onFilterChanged={onFilterChanged}
-        selectable={false}
-        selected={selected}
-        onSelectedRowsChanged={setSelected}
-      />
-      <>
-        {/* <PermissionCmp permitted={permissions.boUsers.create(user)}>
-        {USER_ROLES_ARRAY.indexOf(user?.role ?? UserRoleEnum.USER) > 0 && ( */}
-        <Button variant="contained" color="primary" onClick={handleClick}>
-          {t("Nuovo")}
-        </Button>
-        {/* )}
-       </PermissionCmp> */}
-      </>
-    </Container>
+      <Stack gap={2}>
+        <ServerSideTable
+          ref={tableRef}
+          actions={getActions}
+          columns={tableColumns}
+          fetchApi={api.boUsers.get}
+          filters={filters}
+          filtersVal={filtersVal}
+          hideColumnHeaders={false}
+          onFilterChanged={onFilterChanged}
+          selectable={false}
+          selected={selected}
+          onSelectedRowsChanged={setSelected}
+        />
+        <Stack flexDirection="row" justifyContent="flex-end">
+          <PermissionCmp permitted={permissions.boUsers.create(user)}>
+            {BO_USER_ROLES_NUM[user!.role] > BO_USER_ROLES_NUM[BoUserRoleEnum.USER] && (
+              <Button variant="contained" color="primary" onClick={handleClick}>
+                {t(LangDictionaryEnum.BO_USER_NEW_BUTTON)}
+              </Button>
+            )}
+          </PermissionCmp>
+        </Stack>
+      </Stack>
+    </PageContainer>
   );
 };

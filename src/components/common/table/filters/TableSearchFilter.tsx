@@ -1,11 +1,13 @@
-import { Tabs, Tab, alpha, Stack, TextField, InputAdornment, debounce } from '@mui/material';
-import Label from '../../Label';
-import { LabelColor } from 'style/label';
-import { BaseFilterValueType, TabFilterElem } from '../types';
-import { useEffect, useMemo, useState } from 'react';
-import Icon from 'components/common/Icon';
-import { LangDictionaryEnum, useTranslate } from 'locales';
-import { DEBOUNCE_MS_VALUE } from 'types/common';
+import type { BaseFilterValueType } from '../types';
+
+import { useMemo, useState, useEffect } from 'react';
+
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+import { Stack, debounce, TextField, InputAdornment } from 'src/design';
+
+import Icon from 'src/design/components/GenericIcon';
+
+import { DEBOUNCE_MS_VALUE } from 'src/types/common';
 
 type PropsType<T> = {
   selectedVal: BaseFilterValueType;
@@ -34,7 +36,7 @@ export default function TableSearchFilter<T>({ selectedVal, placeholder, onChang
   };
 
   return (
-    <Stack direction='row' alignItems='center' spacing={2} flexGrow={1} sx={{ width: 1 }}>
+    <Stack direction="row" alignItems="center" spacing={2} flexGrow={1} sx={{ width: 1 }}>
       <TextField
         fullWidth
         value={iValue}
@@ -42,8 +44,8 @@ export default function TableSearchFilter<T>({ selectedVal, placeholder, onChang
         placeholder={placeholder ?? t(LangDictionaryEnum.TABLESEARCHABLESELECT_PLACEHOLDER)}
         InputProps={{
           startAdornment: (
-            <InputAdornment position='start'>
-              <Icon icon='eva:search-fill' sx={{ color: 'text.disabled' }} />
+            <InputAdornment position="start">
+              <Icon icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
             </InputAdornment>
           ),
         }}

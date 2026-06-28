@@ -1,5 +1,5 @@
-import { SxProps, Theme } from '@mui/material';
-import { DropzoneOptions } from 'react-dropzone';
+import type { DropzoneOptions } from 'react-dropzone';
+import type { Theme, SxProps } from 'src/design';
 
 export interface CustomFile extends File {
   path?: string;

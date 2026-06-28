@@ -1,17 +1,18 @@
+import type { SnackbarOrigin } from 'notistack';
+import type { TypographyOwnProps } from 'src/design';
+
 import { useRef, useEffect } from 'react';
-import { closeSnackbar, SnackbarProvider as NotistackProvider } from 'notistack';
+import { useSnackbar, closeSnackbar, SnackbarProvider as NotistackProvider } from 'notistack';
 
-import Collapse from '@mui/material/Collapse';
-import IconButton from '@mui/material/IconButton';
-import { TypographyOwnProps } from '@mui/material/Typography';
+import { useResponsive } from 'src/hooks/use-responsive';
 
-import { StyledIcon, StyledNotistack } from './styles';
-import { useSettingsStore } from 'store/settingsStore';
-import Icon from '../Icon';
-import { useResponsive } from 'hooks/use-responsive';
-import { useToastStore } from 'store/toastStore';
-import { useSnackbar, SnackbarOrigin } from 'notistack';
-import { useTranslate } from 'locales';
+import { useTranslate } from 'src/locales';
+import { useToastStore } from 'src/store/toastStore';
+import { Collapse, useTheme, IconButton } from 'src/design';
+import { useSettingsStore } from 'src/store/settingsStore';
+
+import Icon from '../../../design/components/GenericIcon';
+import { StyledNotistack } from './styles';
 
 // ----------------------------------------------------------------------
 
@@ -59,12 +60,16 @@ function ToastInternalManager({ children }: Props) {
               anchorOrigin = { vertical: 'bottom', horizontal: 'right' };
               break;
             }
+            default: {
+              anchorOrigin = { vertical: 'top', horizontal: 'left' };
+              break;
+            }
           }
         }
         enqueueSnackbar({
           message: <div dangerouslySetInnerHTML={{ __html: c }} />,
           variant: m.variant,
-          anchorOrigin: anchorOrigin,
+          anchorOrigin,
         });
         if (m.id != null) {
           ids.push(m.id);
@@ -106,10 +111,11 @@ export default function ToastManager({ children }: Props) {
 
   const settings = useSettingsStore();
 
-  const isRTL = settings.themeDirection === 'rtl';
+  const isRTL = settings.direction === 'rtl';
 
   const notistackRef = useRef<any>(null);
 
+  const theme = useTheme();
   /*
   <StyledIcon color='warning'>
     <Icon icon='eva:alert-triangle-fill' width={24} />
@@ -122,22 +128,13 @@ export default function ToastManager({ children }: Props) {
       preventDuplicate
       autoHideDuration={3000}
       TransitionComponent={isRTL ? Collapse : undefined}
-      variant='success' // Set default variant
-      anchorOrigin={
-        lgUp ? { vertical: 'top', horizontal: 'right' } : { vertical: 'top', horizontal: 'center' }
-      }
+      variant="success" // Set default variant
+      anchorOrigin={lgUp ? { vertical: 'top', horizontal: 'right' } : { vertical: 'top', horizontal: 'center' }}
       iconVariant={{
-        info: <Icon icon='eva:info-fill' width={24} color={(theme) => theme.palette.info.main} />,
-        success: (
-          <ToastIcon
-            icon='eva:checkmark-circle-2-fill'
-            color={(theme) => theme.palette.success.main}
-          />
-        ),
-        warning: (
-          <ToastIcon icon='eva:alert-triangle-fill' color={(theme) => theme.palette.warning.main} />
-        ),
-        error: <ToastIcon icon='solar:danger-bold' color={(theme) => theme.palette.error.main} />,
+        info: <Icon icon="eva:info-fill" width={24} color={theme.palette.info.main} />,
+        success: <ToastIcon icon="eva:checkmark-circle-2-fill" color={theme.palette.success.main} />,
+        warning: <ToastIcon icon="eva:alert-triangle-fill" color={theme.palette.warning.main} />,
+        error: <ToastIcon icon="solar:danger-bold" color={theme.palette.error.main} />,
       }}
       Components={{
         default: StyledNotistack,
@@ -148,10 +145,11 @@ export default function ToastManager({ children }: Props) {
       }}
       // with close as default
       action={(snackbarId) => (
-        <IconButton size='small' onClick={() => closeSnackbar(snackbarId)} sx={{ p: 0.5 }}>
-          <Icon width={16} icon='mingcute:close-line' />
+        <IconButton size="small" onClick={() => closeSnackbar(snackbarId)} sx={{ p: 0.5 }}>
+          <Icon width={16} icon="mingcute:close-line" />
         </IconButton>
-      )}>
+      )}
+    >
       <ToastInternalManager>{children}</ToastInternalManager>
     </NotistackProvider>
   );

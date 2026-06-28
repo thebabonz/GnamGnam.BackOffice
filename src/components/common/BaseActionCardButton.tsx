@@ -1,10 +1,11 @@
-import ListItemText from '@mui/material/ListItemText';
-import Stack, { StackProps } from '@mui/material/Stack';
+import type { StackProps } from 'src/design';
+import type { PaletteColorKey } from 'src/design/theme';
 
-import Icon from 'components/common/Icon';
-import { useResponsive } from 'hooks/use-responsive';
-import { useNavigate } from 'react-router-dom';
-import { ColorSchema } from 'theme/palette';
+import { useResponsive } from 'src/hooks/use-responsive';
+
+import { Stack, ListItemText } from 'src/design';
+
+import Icon from 'src/design/components/GenericIcon';
 
 // ----------------------------------------------------------------------
 
@@ -14,25 +15,16 @@ interface Props extends StackProps {
   title: string;
   subtitle?: string;
   onClick: () => void;
-  color?: ColorSchema;
+  color?: PaletteColorKey;
 }
 
-export default function BaseActionCardButton({
-  title,
-  subtitle,
-  icon,
-  onClick,
-  color = 'primary',
-  variant = 'filled',
-  sx,
-  ...other
-}: Props) {
+export default function BaseActionCardButton({ title, subtitle, icon, onClick, color = 'primary', variant = 'filled', sx, ...other }: Props) {
   const lgUp = useResponsive('up', 'lg');
 
   return (
     <Stack
-      direction={'row'}
-      alignItems='center'
+      direction="row"
+      alignItems="center"
       sx={{
         p: 3,
         borderRadius: 2,
@@ -49,7 +41,8 @@ export default function BaseActionCardButton({
         ...sx,
       }}
       onClick={onClick}
-      {...other}>
+      {...other}
+    >
       <ListItemText
         sx={{ ml: 3 }}
         primary={title}

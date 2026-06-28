@@ -1,23 +1,17 @@
-import { LoadingButton } from "@mui/lab";
-import {
-  Box,
-  Button,
-  FormControl,
-  FormHelperText,
-  Grid,
-  MenuItem,
-  Stack,
-  Typography,
-} from "@mui/material";
-import Select from "components/common/form/Select";
-import { useTranslate } from "locales";
-import { useAuthStore } from "store/authStore";
+import type { TemplateType } from 'src/types/template';
+import type { RenderHelpersPropsType } from 'src/components/common/form/Form';
 
-import { RenderHelpersPropsType } from "components/common/form/Form";
-import { useMemo, useState } from "react";
-import { TEMPLATE_TYPE_OPTIONS_ARRAY, TemplateType } from "types/template";
+import { useMemo, useState } from 'react';
 
-export const FAKE_NEW_ID = "new";
+import { useTranslate } from 'src/locales';
+import { useAuthStore } from 'src/store/authStore';
+import { Box, Grid, Stack, Button, MenuItem, Typography, FormControl, FormHelperText } from 'src/design';
+
+import Select from 'src/components/common/form/Select';
+
+import { TEMPLATE_TYPE_OPTIONS_ARRAY } from 'src/types/template';
+
+export const FAKE_NEW_ID = 'new';
 
 type PropsType = {
   id?: string;
@@ -28,28 +22,25 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
   const { t } = useTranslate();
   const { user } = useAuthStore();
 
-  const [selectedFileName, setSelectedFileName] = useState<string>("");
+  const [selectedFileName, setSelectedFileName] = useState<string>('');
   const isNew = useMemo(() => id == null, [id]);
 
   // Function to convert file to base64
-  const convertFileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
+  const convertFileToBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
-        if (typeof reader.result === "string") {
+        if (typeof reader.result === 'string') {
           // Remove the data:application/...;base64, prefix
-          const base64String = reader.result.split(",")[1];
+          const base64String = reader.result.split(',')[1];
           resolve(base64String);
         }
       };
       reader.onerror = (error) => reject(error);
     });
-  };
 
-  const handleFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       try {
@@ -57,11 +48,11 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
         //   file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
         //   file.type === 'application/vnd.ms-excel';
 
-        const isHtml = file.type === "text/html";
+        const isHtml = file.type === 'text/html';
 
         if (!isHtml) {
-          alert(t("Tipo file non valido"));
-          event.target.value = "";
+          alert(t('Tipo file non valido'));
+          event.target.value = '';
           return;
         }
 
@@ -69,13 +60,13 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
         setSelectedFileName(file.name);
 
         // Update form values
-        helpers.setFieldValue("file", {
+        helpers.setFieldValue('file', {
           name: file.name,
           content: base64Content,
         });
       } catch (error) {
-        console.error("Error processing file:", error);
-        alert(t("Errore"));
+        console.error('Error processing file:', error);
+        alert(t('Errore'));
       }
     }
   };
@@ -90,11 +81,11 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
       }
       const byteArray = new Uint8Array(byteNumbers);
       const blob = new Blob([byteArray], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
 
       // Create download link and trigger click
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);
       link.download = helpers.values.file.name;
       document.body.appendChild(link);
@@ -106,12 +97,8 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
   return (
     <Stack spacing={2.5}>
       <Grid container spacing={2.5}>
-        <Grid item xs={12} lg={6}>
-          <Select
-            name="type"
-            label={t("Tipo")}
-            value={helpers.values?.type ?? undefined}
-          >
+        <Grid size={{ xs: 12, lg: 6 }}>
+          <Select name="type" label={t('Tipo')} value={helpers.values?.type ?? undefined}>
             {TEMPLATE_TYPE_OPTIONS_ARRAY.map((option) => (
               <MenuItem key={option.key} value={option.key}>
                 {t(option.value)}
@@ -122,39 +109,32 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
       </Grid>
 
       <Grid container spacing={2.5}>
-        <Grid item xs={12} lg={6}>
+        <Grid size={{ xs: 12, lg: 6 }}>
           <Box position="relative">
             <FormControl error={Boolean(helpers.errors.file)} fullWidth>
-              <Button
-                variant="outlined"
-                component="label"
-                fullWidth
-                sx={{ mb: 2 }}
-              >
-                {t("Carica template")}
+              <Button variant="outlined" component="label" fullWidth sx={{ mb: 2 }}>
+                {t('Carica template')}
                 <input
                   type="file"
                   accept=".html"
                   onChange={handleFileChange}
                   style={{
-                    position: "absolute",
+                    position: 'absolute',
                     top: 0,
                     right: 0,
                     bottom: 0,
                     left: 0,
                     opacity: 0,
-                    width: "100%",
-                    cursor: "pointer",
+                    width: '100%',
+                    cursor: 'pointer',
                   }}
                 />
               </Button>
-              {helpers.errors.file && (
-                <FormHelperText error>{t("Campo richiesto")}</FormHelperText>
-              )}
+              {helpers.errors.file && <FormHelperText error>{t('Campo richiesto')}</FormHelperText>}
             </FormControl>
             {selectedFileName && (
               <Typography variant="body2" sx={{ ml: 1 }}>
-                {t("File selezionato")}: {selectedFileName}
+                {t('File selezionato')}: {selectedFileName}
               </Typography>
             )}
             {/* {(helpers.errors.file || helpers.errors.file?.content) && (
@@ -165,12 +145,7 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
               </Typography>
             )} */}
             {!isNew && helpers.values?.file?.content && (
-              <Button
-                variant="text"
-                onClick={handleDownload}
-                sx={{ mt: 1, mb: 1 }}
-                fullWidth
-              >
+              <Button variant="text" onClick={handleDownload} sx={{ mt: 1, mb: 1 }} fullWidth>
                 Download
               </Button>
             )}
@@ -179,18 +154,10 @@ export default function ReportTemplateFormContent({ id, helpers }: PropsType) {
       </Grid>
 
       <Grid container spacing={2.5}>
-        <Grid item xs={12} lg={6}>
-          <LoadingButton
-            fullWidth
-            color="inherit"
-            size="large"
-            type="submit"
-            variant="contained"
-            onClick={helpers.handleSubmit}
-            loading={helpers.submitting}
-          >
-            {t("Salva")}
-          </LoadingButton>
+        <Grid size={{ xs: 12, lg: 6 }}>
+          <Button fullWidth color="inherit" size="large" type="submit" variant="contained" onClick={helpers.handleSubmit} loading={helpers.submitting}>
+            {t('Salva')}
+          </Button>
         </Grid>
       </Grid>
     </Stack>

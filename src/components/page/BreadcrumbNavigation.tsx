@@ -1,9 +1,14 @@
-import { allRoutes } from 'routes';
-import { useBreadcrumb } from '../../hooks/useBreadcrumb';
+import type { SxProps } from 'src/design';
+
 import { useMemo } from 'react';
-import { useTranslate } from 'locales';
-import { Box, Breadcrumbs, Stack, SxProps, Typography } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+
+import { Box, Breadcrumbs } from 'src/design';
+
+import { allRoutes } from 'src/routes';
+import { useTranslate } from 'src/locales';
+
+import { useBreadcrumb } from '../../hooks/useBreadcrumb';
 // import { useNavigate } from 'react-router'
 
 export type CrumbsType = {
@@ -23,13 +28,7 @@ export interface BreadcrumbNavigationPropsType {
   manageCrums?: (crums: CrumbsType[]) => BreadcrumbElemPropsType[];
 }
 
-const BreadcrumbElem = ({
-  label,
-  description,
-  clickable = false,
-  bg2 = false,
-  onClick,
-}: BreadcrumbElemPropsType) => {
+const BreadcrumbElem = ({ label, description, clickable = false, bg2 = false, onClick }: BreadcrumbElemPropsType) => {
   const styles: SxProps = {
     typography: 'body2',
     alignItems: 'center',
@@ -80,23 +79,12 @@ const BreadcrumbElem = ({
       {renderContent}{' '}
     </Box>
   );
-
-  return (
-    <div
-      style={{
-        fontWeight: clickable ? 'bold' : undefined,
-        cursor: clickable ? 'pointer' : undefined,
-      }}
-      onClick={clickable ? onClick : undefined}>
-      {label}
-    </div>
-  );
 };
 
 function Separator() {
   return (
     <Box
-      component='span'
+      component="span"
       sx={{
         width: 4,
         height: 4,
@@ -142,11 +130,7 @@ export default ({ manageCrums }: BreadcrumbNavigationPropsType) => {
   return (
     <Breadcrumbs separator={<Separator />}>
       {crums.map((c, index) => (
-        <BreadcrumbElem
-          key={c.label}
-          {...c}
-          clickable={index < crums.length - 1 ? c.clickable : false}
-        />
+        <BreadcrumbElem key={c.label} {...c} clickable={index < crums.length - 1 ? c.clickable : false} />
       ))}
     </Breadcrumbs>
   );

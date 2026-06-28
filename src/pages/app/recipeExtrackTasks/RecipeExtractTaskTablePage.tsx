@@ -1,26 +1,22 @@
-import { Container, useTheme } from "@mui/material";
-import api from "api";
-import ServerSideTable from "components/common/table/ServerSideTable";
-import {
-  ColumnDefType,
-  FilterValueType,
-  RowActionType,
-  SearchTableFilterType,
-  TableFilterType,
-} from "components/common/table/types";
-import useConfirm from "hooks/use-dialog";
-import { useTranslate } from "locales";
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "store/authStore";
-import {
-  RecipeExtractorErrorEnum,
-  RecipeExtractorErrorLabel,
-  RecipeExtractTaskCmpVM,
-  RecipeExtractTaskStatusEnum,
-  RecipeExtractTaskStatusLabel,
-} from "types/recipeExtractTasks";
-import { getDateTimeString } from "utilities/funcUtils";
+import type { RecipeExtractTaskCmpVM } from 'src/types/recipeExtractTasks';
+import type { ColumnDefType, RowActionType, FilterValueType, SearchTableFilterType } from 'src/components/common/table/types';
+
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import { useTheme, Container } from '@mui/material';
+
+import useConfirm from 'src/hooks/use-dialog';
+
+import api from 'src/api';
+import { useTranslate } from 'src/locales';
+import { useAuthStore } from 'src/store/authStore';
+import { getDateTimeString } from 'src/utilities/datetimeUtils';
+
+import { TableFilterType } from 'src/components/common/table/types';
+import ServerSideTable from 'src/components/common/table/ServerSideTable';
+
+import { RecipeExtractorErrorEnum, RecipeExtractorErrorLabel, RecipeExtractTaskStatusEnum, RecipeExtractTaskStatusLabel } from 'src/types/recipeExtractTasks';
 
 export default function RecipeExtractTaskTablePage() {
   const { t } = useTranslate();
@@ -28,20 +24,16 @@ export default function RecipeExtractTaskTablePage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   //const [filtersVal, setFiltersVal] = useState<Record<string, string[]>>({});
-  const [filtersVal, setFiltersVal] = useState<Record<string, FilterValueType>>(
-    {}
-  );
+  const [filtersVal, setFiltersVal] = useState<Record<string, FilterValueType>>({});
   const [selected, setSelected] = useState<unknown[]>([]);
-  const [distinctValues, setDistinctValues] = useState<
-    Record<string, string[]>
-  >({
+  const [distinctValues, setDistinctValues] = useState<Record<string, string[]>>({
     companyAgencyName: [],
     role: [],
   });
 
   const filters: SearchTableFilterType[] = [
     {
-      id: "search",
+      id: 'search',
       type: TableFilterType.SEARCH,
     } as SearchTableFilterType,
   ];
@@ -64,37 +56,28 @@ export default function RecipeExtractTaskTablePage() {
       render: (row) => row.id,
     }, */
     {
-      id: "createdAt",
-      label: t("Creato il"),
+      id: 'createdAt',
+      label: t('Creato il'),
       render: (row) => getDateTimeString(row.createdAt),
     },
     {
-      id: "user",
-      label: t("Da"),
+      id: 'user',
+      label: t('Da'),
       render: (row) => row.author.name,
     },
     {
-      id: "status",
-      label: t("Stato"),
-      render: (row) =>
-        RecipeExtractTaskStatusLabel[
-          row.status ?? RecipeExtractTaskStatusEnum.UNKNOWN
-        ],
+      id: 'status',
+      label: t('Stato'),
+      render: (row) => RecipeExtractTaskStatusLabel[row.status ?? RecipeExtractTaskStatusEnum.UNKNOWN],
     },
     {
-      id: "error",
-      label: t("Errore"),
-      render: (row) =>
-        RecipeExtractorErrorLabel[
-          row.error ?? RecipeExtractorErrorEnum.INVALID_ERROR
-        ],
+      id: 'error',
+      label: t('Errore'),
+      render: (row) => RecipeExtractorErrorLabel[row.error ?? RecipeExtractorErrorEnum.INVALID_ERROR],
     },
   ];
 
-  const [getConfirmation, ConfirmationCmp] = useConfirm(
-    t("Attenzione"),
-    t("Continua")
-  );
+  const [getConfirmation, ConfirmationCmp] = useConfirm(t('Attenzione'), t('Continua'));
 
   const getActions = (row: RecipeExtractTaskCmpVM) => {
     const a: RowActionType<RecipeExtractTaskCmpVM>[] = [];

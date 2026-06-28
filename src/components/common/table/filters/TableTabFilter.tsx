@@ -1,8 +1,11 @@
-import { Tabs, Tab, alpha } from '@mui/material';
-import Label from '../../Label';
-import { LabelColor } from 'style/label';
-import { BaseFilterValueType, TabFilterElem } from '../types';
+import type { TabFilterElem, BaseFilterValueType } from '../types';
+
 import { useMemo } from 'react';
+
+import { Tab , Tabs, alpha } from 'src/design';
+
+import { Label } from '../../../../design/components/label/label';
+
 
 type PropsType<T> = {
   tabs: TabFilterElem[];

@@ -2,12 +2,12 @@ import merge from 'lodash/merge';
 // date fns
 import { it as itITAdapter, enUS as enUSAdapter } from 'date-fns/locale';
 
-// date pickers (MUI)
-import { itIT as itITDate, enUS as enUSDate } from '@mui/x-date-pickers/locales';
 // core (MUI)
 import { itIT as itITCore, enUS as enUSCore } from '@mui/material/locale';
+// date pickers (MUI)
+import { itIT as itITDate, enUS as enUSDate } from '@mui/x-date-pickers/locales';
 // data grid (MUI)
-import { itIT as itITDataGrid, enUS as enUSDataGrid } from '@mui/x-data-grid';
+import { itIT as itITDataGrid, enUS as enUSDataGrid } from '@mui/x-data-grid/locales';
 
 // PLEASE REMOVE `LOCAL STORAGE` WHEN YOU CHANGE SETTINGS.
 // ----------------------------------------------------------------------

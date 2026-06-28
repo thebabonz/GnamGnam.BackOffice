@@ -1,6 +1,8 @@
+import type { Theme } from 'src/design';
+
 import { MaterialDesignContent } from 'notistack';
 
-import { alpha, styled, Theme } from '@mui/material/styles';
+import { alpha, styled } from 'src/design';
 
 // ----------------------------------------------------------------------
 

@@ -1,6 +1,10 @@
-export * from './config-lang';
-
+export * from './langs/types';
 export * from './use-locales';
 
-export { default as LocalizationProvider } from './localization-provider';
-export { LangDictionaryEnum } from './dictionary';
+export * from './langs/types';
+
+export * from './i18n-provider';
+
+export * from './locales-config';
+export * from './localization-provider';
+export * from './utils/number-format-locale';

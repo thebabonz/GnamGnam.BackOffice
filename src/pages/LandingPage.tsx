@@ -1,17 +1,21 @@
-import Loading from 'components/common/LoadingCmp';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuthStore } from 'store/authStore';
-import urlUtils from 'utilities/urlUtils';
+
+import urlUtils from 'src/utilities/urlUtils';
+import { useAuthStore } from 'src/store/authStore';
+
+import Loading from 'src/components/common/LoadingCmp';
 
 export default () => {
-  const isAuth = useAuthStore().isAuth;
+  const {isAuth} = useAuthStore();
   const [redirectUrl, setRedirectUrl] = useState<string>();
   useEffect(() => {
     // TODO: Vedere se aggiungere check token scaduto.
     if (isAuth) {
+      console.warn(`isAuth TRUE -> redirected to ${urlUtils.app.main()}`);
       setRedirectUrl(urlUtils.app.main());
     } else {
+      console.warn(`isAuth FALSE -> redirected to ${urlUtils.auth.login()}`);
       setRedirectUrl(urlUtils.auth.login());
     }
   }, []);

@@ -2,6 +2,7 @@ export type GenericModalPropsType = {
   show?: boolean;
   className?: string; // MEMO: Necessario passare come parametro al GenericModal per la gestione automatica del modal flow
   onClose?: () => void;
+  hideBackdrop?: boolean;
 };
 
 export type MessageBoxButtonType = {

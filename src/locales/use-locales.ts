@@ -1,12 +1,14 @@
-import { useCallback } from 'react';
+import type { LangCode } from './locales-config';
+
+import dayjs from 'dayjs';
+import { useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// import { localStorageGetItem } from 'src/utils/storage-available';
+// import { useSettingsContext } from 'src/components/settings';
+import { useSettingsStore } from 'src/store/settingsStore';
 
 import { allLangs, defaultLang } from './config-lang';
-// import { useSettingsStore } from 'store/settingsStore';
-
-// ----------------------------------------------------------------------
+import { fallbackLng, getCurrentLang } from './locales-config';
 
 export function useLocales() {
   // const langStorage = localStorageGetItem('i18nextLng');
@@ -23,20 +25,53 @@ export function useLocales() {
 // ----------------------------------------------------------------------
 
 export function useTranslate() {
+  const settings = useSettingsStore();
+
   const { t, i18n, ready } = useTranslation();
 
-  // const settings = useSettingsStore();
+  const currentLang = getCurrentLang(i18n.resolvedLanguage);
 
-  const onChangeLang = useCallback(
-    (newlang: string) => {
-      i18n.changeLanguage(newlang);
-      //settings.onChangeDirectionByLang(newlang);
+  useEffect(() => {
+    handleChangeLang(currentLang.value);
+  }, [currentLang]);
+
+  const updateDirection = useCallback(
+    (lang: LangCode) => {
+      settings.setDirection(i18n.dir(lang));
     },
-    [
-      i18n,
-      // , settings
-    ],
+    [i18n, settings]
   );
+
+  const updateDayjsLocale = useCallback((lang: LangCode) => {
+    const updatedLang = getCurrentLang(lang);
+    dayjs.locale(updatedLang.adapterLocale);
+  }, []);
+
+  const handleChangeLang = useCallback(
+    async (lang: LangCode) => {
+      try {
+        const changeLangPromise = i18n.changeLanguage(lang);
+
+        // toast.promise(changeLangPromise, {
+        //   loading: tMessages('languageSwitch.loading'),
+        //   success: () => tMessages('languageSwitch.success'),
+        //   error: () => tMessages('languageSwitch.error'),
+        // });
+
+        await changeLangPromise;
+
+        updateDirection(lang);
+        updateDayjsLocale(lang);
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    [i18n, t, updateDayjsLocale, updateDirection]
+  );
+
+  const handleResetLang = useCallback(() => {
+    handleChangeLang(fallbackLng);
+  }, [handleChangeLang]);
 
   function replacePlaceholders(s: string, ph: Record<string, string | number>): string {
     const placeholderRegex = /{([^}]+)}/g;
@@ -76,8 +111,8 @@ export function useTranslate() {
     });
   };
 
-  const formatDateTime = (str: string) => {
-    return genericFormatDateTime(str, {
+  const formatDateTime = (str: string) =>
+    genericFormatDateTime(str, {
       //weekday: 'long',
       year: 'numeric',
       // month: 'long',
@@ -88,26 +123,23 @@ export function useTranslate() {
       second: 'numeric',
       // hour12: false,
     });
-  };
 
-  const formatDate = (str: string) => {
-    return genericFormatDateTime(str, {
+  const formatDate = (str: string) =>
+    genericFormatDateTime(str, {
       //weekday: 'long',
       year: 'numeric',
       // month: 'long',
       month: 'numeric',
       day: 'numeric',
     });
-  };
 
-  const formatTime = (str: string) => {
-    return genericFormatDateTime(str, {
+  const formatTime = (str: string) =>
+    genericFormatDateTime(str, {
       hour: 'numeric',
       minute: 'numeric',
       second: 'numeric',
       // hour12: false,
     });
-  };
 
   function fDataSize(inputValue: string | number | null | undefined) {
     if (!inputValue) return '';
@@ -130,6 +162,7 @@ export function useTranslate() {
   }
 
   return {
+    ready,
     t: tWithPlaceholders,
     format: {
       fDateTime: (str: string) => formatDateTime(str),
@@ -138,7 +171,38 @@ export function useTranslate() {
       fDataSize: (str: string | number | null | undefined) => fDataSize(str),
     },
     i18n,
-    ready,
-    onChangeLang,
+    currentLang,
+    onChangeLang: handleChangeLang,
+    onResetLang: handleResetLang,
   };
+}
+
+// ----------------------------------------------------------------------
+
+export function useLocaleDirectionSync() {
+  const { i18n, currentLang } = useTranslate();
+  const settings = useSettingsStore();
+
+  const handleSync = useCallback(async () => {
+    const selectedLang = currentLang.value;
+    const i18nDir = i18n.dir(selectedLang);
+
+    if (document.dir !== i18nDir) {
+      document.dir = i18nDir;
+    }
+
+    if (settings.direction !== i18nDir) {
+      settings.setDirection(i18nDir);
+    }
+
+    if (i18n.resolvedLanguage !== selectedLang) {
+      await i18n.changeLanguage(selectedLang);
+    }
+  }, [currentLang.value, i18n, settings]);
+
+  useEffect(() => {
+    handleSync();
+  }, [handleSync]);
+
+  return null;
 }

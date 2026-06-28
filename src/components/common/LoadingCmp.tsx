@@ -1,5 +1,3 @@
-import { CircularProgress } from '@mui/material';
+import { CircularProgress } from 'src/design';
 
-export default () => {
-  return <CircularProgress size={94} />;
-};
+export default () => <CircularProgress size={94} color="primary" />;

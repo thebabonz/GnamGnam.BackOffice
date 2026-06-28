@@ -1,15 +1,14 @@
-import { Typography } from "@mui/material";
-import { useField, useFormikContext } from "formik";
-import { LangDictionaryEnum, useTranslate } from "locales";
-import { useCallback, useMemo } from "react";
-import { FileRefType } from "types/common";
-import { UploadPropsType } from "types/components";
-import {
-  b64toBlob,
-  blobToB64,
-  splitB64ToMetaAndData,
-} from "utilities/imageUtils";
-import { UploadAvatar } from "../upload";
+import type { FileRefType } from 'src/types/common';
+import type { UploadPropsType } from 'src/types/components';
+
+import { useMemo, useCallback } from 'react';
+import { useField, useFormikContext } from 'formik';
+
+import { Typography } from 'src/design';
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+import { b64toBlob, blobToB64, splitB64ToMetaAndData } from 'src/utilities/imageUtils';
+
+import { UploadAvatar } from '../../../design/components/upload';
 
 type PropsType = UploadPropsType & {
   name: string;
@@ -17,11 +16,7 @@ type PropsType = UploadPropsType & {
   allowedExtensions?: string[];
 };
 
-export default function UploadInput({
-  name,
-  maxFileSize = 3145728,
-  allowedExtensions,
-}: PropsType) {
+export default function UploadInput({ name, maxFileSize = 3145728, allowedExtensions }: PropsType) {
   const { t, format } = useTranslate();
 
   const [field, meta, helpers] = useField<FileRefType | undefined>(name);
@@ -30,8 +25,8 @@ export default function UploadInput({
   // const [fileUrl, setFileUrl] = useState<File | string | null>(null);
 
   const extListString = useMemo(
-    () => allowedExtensions?.map((ext: string) => `*${ext}`).join(", "),
-    [allowedExtensions]
+    () => allowedExtensions?.map((ext: string) => `*${ext}`).join(', '),
+    [allowedExtensions],
   );
 
   const fileUrl = useMemo(() => {
@@ -39,9 +34,9 @@ export default function UploadInput({
       return undefined;
     }
 
-    const [meta, data] = splitB64ToMetaAndData(field.value.content ?? "");
+    const [data] = splitB64ToMetaAndData(field.value.content);
     const fileBlob = b64toBlob(data);
-    const file = new File([fileBlob], field.value.id ?? "");
+    const file = new File([fileBlob], field.value.name);
 
     return Object.assign(file, {
       preview: URL.createObjectURL(fileBlob),
@@ -53,15 +48,12 @@ export default function UploadInput({
     if (newFile) {
       blobToB64(newFile).then((res) => {
         helpers.setValue({
-          // name: newFile.name,
+          name: newFile.name,
           content: res,
-          preview: undefined,
-          id: undefined,
         });
       });
     }
   }, []);
-
   return (
     <UploadAvatar
       file={fileUrl}
@@ -70,20 +62,18 @@ export default function UploadInput({
         if (allowedExtensions != null && extListString != null) {
           if (
             !allowedExtensions.some((ext: string) =>
-              fileData.name.toLowerCase().endsWith(ext.toLowerCase())
+              fileData.name.toLowerCase().endsWith(ext.toLowerCase()),
             )
           ) {
             return {
-              code: "file-ext-invalid",
-              message: t(LangDictionaryEnum.UPLOAD_ERROR_INVALID_EXTENSION, {
-                ext: extListString,
-              }),
+              code: 'file-ext-invalid',
+              message: t(LangDictionaryEnum.UPLOAD_ERROR_INVALID_EXTENSION, { ext: extListString }),
             };
           }
         }
         if (fileData.size > maxFileSize) {
           return {
-            code: "file-too-large",
+            code: 'file-too-large',
             message: t(LangDictionaryEnum.UPLOAD_ERROR_TOO_LARGE, {
               maxSize: format.fDataSize(maxFileSize),
             }),
@@ -93,15 +83,14 @@ export default function UploadInput({
       }}
       helperText={
         <Typography
-          variant="caption"
+          variant='caption'
           sx={{
             mt: 3,
-            mx: "auto",
-            display: "block",
-            textAlign: "center",
-            color: "text.disabled",
-          }}
-        >
+            mx: 'auto',
+            display: 'block',
+            textAlign: 'center',
+            color: 'text.disabled',
+          }}>
           {extListString && (
             <>
               {t(LangDictionaryEnum.UPLOAD_LABEL_EXTENSION, {
@@ -109,7 +98,7 @@ export default function UploadInput({
               })}
               <br />
             </>
-          )}{" "}
+          )}{' '}
           {t(LangDictionaryEnum.UPLOAD_LABEL_MAX_SIZE, {
             maxSize: format.fDataSize(maxFileSize),
           })}

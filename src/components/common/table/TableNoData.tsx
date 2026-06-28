@@ -1,6 +1,7 @@
-import TableRow from '@mui/material/TableRow';
-import TableCell from '@mui/material/TableCell';
-import { Theme, SxProps } from '@mui/material/styles';
+import type { Theme, SxProps } from 'src/design';
+
+import {TableRow, TableCell }from 'src/design';
+
 import EmptyContent from '../EmptyContent';
 
 // ----------------------------------------------------------------------

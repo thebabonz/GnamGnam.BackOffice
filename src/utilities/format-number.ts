@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
 
-import { useLocales as getLocales } from 'locales/use-locales';
+import { useLocales as getLocales } from 'src/locales/use-locales';
 
 /*
  * Locales code

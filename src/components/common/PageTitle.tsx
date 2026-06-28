@@ -1,4 +1,4 @@
-import { Typography } from '@mui/material';
+import { Typography } from "src/design";
 
 type PropsType = {
   title: string;

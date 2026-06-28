@@ -7,9 +7,8 @@ export type Paginated<T> = {
 };
 
 export type FileRefType = {
-  id: string | undefined;
-  content: string | undefined;
-  preview: string | undefined;
+  name: string;
+  content: string; // MEMO: Base64
 };
 
 export const DEBOUNCE_MS_VALUE = 500;

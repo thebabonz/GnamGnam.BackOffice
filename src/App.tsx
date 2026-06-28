@@ -1,33 +1,15 @@
-import api from "api/index.ts";
-import {
-  BarElement,
-  CategoryScale,
-  Chart as ChartJS,
-  Legend,
-  LinearScale,
-  LineElement,
-  PointElement,
-  Title,
-  Tooltip,
-} from "chart.js";
-import LoadingWrapper from "components/common/LoadingWrapper.tsx";
-import ToastManager from "components/common/toasts/ToastManager.tsx";
-import LocalizationProvider from "locales/localization-provider.tsx";
-import { useEffect } from "react";
-import { useAuthStore } from "store/authStore.tsx";
-import ThemeProvider from "theme/index.tsx";
-import Routes from "./routes/index.tsx";
+import { useEffect } from 'react';
+import { Title, Legend, Tooltip, BarElement, LinearScale, LineElement, PointElement, CategoryScale, Chart as ChartJS } from 'chart.js';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
+import api from './api';
+import Routes from './routes';
+import { ThemeProvider } from './design/theme';
+import { LocalizationProvider } from './locales';
+import { useAuthStore } from './store/authStore';
+import { ToastManager } from './components/common/toasts';
+import LoadingWrapper from './components/common/LoadingWrapper';
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
 function App() {
   const { setUser, accessToken: sessionToken } = useAuthStore();

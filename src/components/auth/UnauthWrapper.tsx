@@ -1,7 +1,10 @@
-import React, { ReactNode, useEffect } from 'react';
+import type { ReactNode} from 'react';
+
+import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuthStore } from 'store/authStore';
-import urlUtils from 'utilities/urlUtils';
+
+import urlUtils from 'src/utilities/urlUtils';
+import { useAuthStore } from 'src/store/authStore';
 
 type PropsType = {
   children: ReactNode;

@@ -1,6 +1,9 @@
-import { FormikErrors, FormikHelpers, FormikProvider, FormikValues, useFormik } from 'formik';
-import { ReactNode, useState } from 'react';
-import { ObjectSchema } from 'yup';
+import type { ReactNode} from 'react';
+import type { ObjectSchema } from 'yup';
+import type { FormikErrors, FormikValues, FormikHelpers} from 'formik';
+
+import { useState } from 'react';
+import { useFormik, FormikProvider } from 'formik';
 /* 
 type RenderHelpersPropsType<T extends object> = {
   handleSubmit: () => void;
@@ -67,7 +70,7 @@ export default <T extends object>({
         values: formik.values,
         errors: formik.errors,
         handleSubmit: () => formik.handleSubmit(),
-        submitting: submitting,
+        submitting,
         handleReset: () => formik.handleReset(null),
         handleChange: formik.handleChange,
         setFieldValue: formik.setFieldValue,

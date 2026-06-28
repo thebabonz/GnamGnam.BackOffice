@@ -1,17 +1,12 @@
-import {
-  Box,
-  Card,
-  Divider,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  TextField,
-} from '@mui/material';
-import Scrollbar from './Scrollbar';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
-import Icon from './Icon';
+import type { ReactNode } from 'react';
+
+import { useMemo, useState, useEffect } from 'react';
+
+import { Box, Card, List, Divider, TextField, ListItemIcon, ListItemText, ListItemButton } from 'src/design';
+
+import Icon from '../../design/components/GenericIcon';
 import EmptyContent from './EmptyContent';
+import { Scrollbar } from '../../design/components/scrollbar';
 
 type PropsType<T> = {
   list: T[];
@@ -78,7 +73,8 @@ export default function SearchableList<T>({
           display: 'flex',
           flexDirection: 'column',
           paddingBottom: (theme) => theme.spacing(2),
-        }}>
+        }}
+      >
         <Scrollbar sx={{ flexGrow: 1 }}>
           <Card>
             <List>
@@ -98,7 +94,7 @@ export default function SearchableList<T>({
               {showAddAlways ? (
                 <ListItemButton onClick={() => handleAdd()}>
                   <ListItemIcon>
-                    <Icon icon='typcn:plus' width={24} color='success' />
+                    <Icon icon="typcn:plus" width={24} color="success" />
                   </ListItemIcon>
                   <ListItemText>
                     <Box sx={{ fontWeight: 'regular', fontStyle: 'italic' }}>Aggiungi</Box>
@@ -108,7 +104,7 @@ export default function SearchableList<T>({
                 isInputInserted && (
                   <ListItemButton onClick={() => handleAdd()}>
                     <ListItemIcon>
-                      <Icon icon='typcn:plus' width={24} color='success' />
+                      <Icon icon="typcn:plus" width={24} color="success" />
                     </ListItemIcon>
                     <ListItemText>
                       <Box sx={{ fontWeight: 'regular', fontStyle: 'italic' }}>

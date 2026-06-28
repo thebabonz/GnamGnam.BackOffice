@@ -1,21 +1,22 @@
-import { LoadingButton } from '@mui/lab';
-import { IconButton, InputAdornment, Link, Stack, Typography } from '@mui/material';
-import api from 'api';
-import Icon from 'components/common/Icon';
-import Form from 'components/common/form/Form';
-import Input from 'components/common/form/Input';
-import { LangDictionaryEnum, useTranslate } from 'locales';
-import { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
-import { useNavigate, useOutletContext } from 'react-router-dom';
-import RouterLink from 'routes/RouterLink';
-import settings from 'settings';
-import { useAuthStore } from 'store/authStore';
-import { InputTypeEnum } from 'types/form';
-import { UnauthPageContextType } from 'types/pages';
-import urlUtils from 'utilities/urlUtils';
-import { ObjectSchema, bool, object, string } from 'yup';
-import { useToastStore } from 'store/toastStore';
+import type { ObjectSchema} from 'yup';
+
+import { object, string } from 'yup';
+import { useNavigate } from 'react-router-dom';
+
+import RouterLink from 'src/routes/RouterLink';
+
+import api from 'src/api';
+import settings from 'src/settings';
+import urlUtils from 'src/utilities/urlUtils';
+import { useAuthStore } from 'src/store/authStore';
+import { useToastStore } from 'src/store/toastStore';
+import { Link, Stack, Button, Typography } from 'src/design';
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+
+import Form from 'src/components/common/form/Form';
+import Input from 'src/components/common/form/Input';
+
+import { InputTypeEnum } from 'src/types/form';
 
 type FormType = {
   email: string;
@@ -29,8 +30,7 @@ export default () => {
   const navigate = useNavigate();
   const { success, error: toastError } = useToastStore();
 
-  const onSubmit = async (values: FormType, { setFieldError }: any) => {
-    return api.auth
+  const onSubmit = async (values: FormType, { setFieldError }: any) => api.auth
       .login(values.email, values.password)
       .then((res) => {
         setToken(res.accessToken, res.refreshToken);
@@ -51,19 +51,18 @@ export default () => {
             break;
         }
       });
-  };
   const onForgotPswBtnClick = () => {
     navigate(urlUtils.auth.forgotPsw());
   };
 
-  const { init }: UnauthPageContextType = useOutletContext();
-
-  useEffect(() => {
-    init({ contentOnRight: true, landingText: t(LangDictionaryEnum.LOGIN_LANDING_TEXT) });
-  }, []);
+  // const { init }: UnauthPageContextType = useOutletContext();
+  // 
+  // useEffect(() => {
+  //   init({ contentOnRight: true, landingText: t(LangDictionaryEnum.LOGIN_LANDING_TEXT) });
+  // }, []);
 
   const renderHead = (
-    <Stack spacing={2} sx={{ mb: 5 }}>
+    <Stack spacing={2} sx={{ mb: 5, alignItems: "center" }}>
       <Typography variant='h4'>{t(LangDictionaryEnum.LOGIN_TITLE)}</Typography>
     </Stack>
   );
@@ -104,7 +103,7 @@ export default () => {
               sx={{ alignSelf: 'flex-end' }}>
               {t(LangDictionaryEnum.LOGIN_LINK_FORGOT_PASSWORD)}
             </Link>
-            <LoadingButton
+            <Button
               fullWidth
               color='inherit'
               size='large'
@@ -113,7 +112,7 @@ export default () => {
               onClick={handleSubmit}
               loading={submitting}>
               {t(LangDictionaryEnum.LOGIN_BUTTON_LOGIN)}
-            </LoadingButton>
+            </Button>
           </Stack>
         )}
       </Form>
@@ -125,9 +124,7 @@ const validationSchema: (
   t: (s: string, placeholders?: Record<string, string | number>) => string,
 ) => ObjectSchema<any> = (
   t: (s: string, placeholders?: Record<string, string | number>) => string,
-) => {
-  return object().shape({
+) => object().shape({
     email: string().email(t(LangDictionaryEnum.ERROR_EMAIL_FORMAT)).required(),
     password: string().required(),
   });
-};

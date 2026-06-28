@@ -1,19 +1,16 @@
-import instance from 'api/client';
-import { Paginated } from 'types/common';
-import { TemplateCmpType, TemplatePaginatedRequest, TemplateType } from 'types/template';
+import type { Paginated } from 'src/types/common';
+import type { TemplateType, TemplateCmpType, TemplatePaginatedRequest } from 'src/types/template';
+
+import instance from 'src/api/client';
 
 export function get(pq: TemplatePaginatedRequest): Promise<Paginated<TemplateCmpType>> {
-  return instance.post(`template/get`, pq).then((res) => {
-    return res.data;
-  });
+  return instance.post(`template/get`, pq).then((res) => res.data);
 }
 
 export function getSingle(id: string): Promise<TemplateType> {
   return instance
     .get(`template/${id}`)
-    .then((res: any) => {
-      return res.data;
-    })
+    .then((res: any) => res.data)
     .catch((err: any) => {
       // Something is Wrong
     });
@@ -33,9 +30,7 @@ export function remove(id: string): Promise<void> {
 export function edit(id: string, bd: TemplateType): Promise<Partial<TemplateType>> {
   return instance
     .put(`template/${id}`, bd)
-    .then((res: any) => {
-      return res.data;
-    })
+    .then((res: any) => res.data)
     .catch((err: any) => {
       // Something is Wrong
     });
@@ -44,9 +39,7 @@ export function edit(id: string, bd: TemplateType): Promise<Partial<TemplateType
 export function add(newTemplate: TemplateType): Promise<TemplateType> {
   return instance
     .post(`template`, newTemplate)
-    .then((res: any) => {
-      return res.data;
-    })
+    .then((res: any) => res.data)
     .catch((err: any) => {
       // Something is Wrong
     });

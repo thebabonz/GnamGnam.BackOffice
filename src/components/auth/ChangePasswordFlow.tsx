@@ -1,8 +1,9 @@
-import ModalFlowManager from 'components/common/ModalFlowManager';
-import { useEffect, useState } from 'react';
-import api from 'api';
-import { useTranslate } from 'locales';
-import ChangePasswordModal from 'components/common/modals/ChangePasswordModal';
+import { useState, useEffect } from 'react';
+
+import { useTranslate } from 'src/locales';
+
+import ModalFlowManager from 'src/components/common/ModalFlowManager';
+import ChangePasswordModal from 'src/components/common/modals/ChangePasswordModal';
 
 
 const MODAL_IDX = {

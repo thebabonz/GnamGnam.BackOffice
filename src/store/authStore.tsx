@@ -1,12 +1,14 @@
-import { UserType } from 'types/user';
-import { getUserFromToken } from 'utilities/authUtils';
+import type { LoggedUserType } from 'src/types/user';
+
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { getUserFromToken } from 'src/utilities/authUtils';
+
 type StateType = {
   isAuth: boolean;
-  user: UserType | null;
-  setUser: (user: UserType) => void;
+  user: LoggedUserType | null;
+  setUser: (user: LoggedUserType) => void;
   accessToken: string | null;
   refreshToken: string | null;
   setToken: (aTkn: string, rTkn: string) => void;
@@ -19,11 +21,11 @@ export const useAuthStore = create(
     (set, get) => ({
       isAuth: false,
       user: null,
-      setUser: (user: UserType) =>
-        set(() => {
+      setUser: (user: LoggedUserType) =>
+        set(() =>
           // useSettingsStore.getState().setThemeColor(user.companyPrimaryColor);
-          return { user: { ...get().user, ...user } };
-        }),
+          ({ user: { ...get().user, ...user } })
+        ),
       accessToken: null,
       refreshToken: null,
       setToken: (aTkn: string, rTkn: string) =>
@@ -31,8 +33,6 @@ export const useAuthStore = create(
           const u = getUserFromToken(aTkn);
 
           // useSettingsStore.getState().setThemeColor(u.companyPrimaryColor);
-
-          console.log('Logged user', u);
 
           return {
             user: u,
@@ -44,7 +44,6 @@ export const useAuthStore = create(
       logout: (forceRedirect = false) =>
         set(() => {
           if (forceRedirect) {
-            // eslint-disable-next-line no-undef
             // window.location.replace(useAppStore.getState().settings?.redirectUrl ?? '');
           }
           return {
@@ -72,6 +71,6 @@ export const useAuthStore = create(
       partialize: ({ ...state }) => ({
         ...state,
       }),
-    },
-  ),
+    }
+  )
 );

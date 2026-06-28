@@ -1,5 +1,4 @@
 export function splitB64ToMetaAndData(b64: string) {
-  console.log('split', b64);
   const [meta, data] = b64.split('base64,');
   return [meta, data];
 }

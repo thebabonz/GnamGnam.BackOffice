@@ -1,7 +1,8 @@
-import { Tabs, Tab, alpha } from '@mui/material';
-import Label from '../Label';
-import { LabelColor } from 'style/label';
-import { TabFilterElem } from './types';
+
+import type { TabFilterElem } from './types';
+
+import { Tab , Tabs, alpha } from 'src/design';
+import { Label } from "src/design/components/label/label"
 
 type PropsType<T> = {
   tabs: TabFilterElem[];

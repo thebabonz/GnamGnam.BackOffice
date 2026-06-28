@@ -1,5 +1,5 @@
-import { FileRefType } from "./common";
-import { AppUserCmp } from "./user";
+import type { FileRefType } from './common';
+import type { AppUserCmpType } from './appUsers';
 
 export type RecipeCmpType = {
   id?: string;
@@ -11,7 +11,7 @@ export type RecipeCmpType = {
   servings: number;
   // cuisine: string;
   image?: FileRefType;
-  author?: AppUserCmp;
+  author?: AppUserCmpType;
   likes: number;
   isLiked?: boolean;
   isBookmarked?: boolean;
@@ -19,13 +19,13 @@ export type RecipeCmpType = {
 };
 
 export enum RecipeCategoryEnum {
-  APPETIZERS = "appetizers",
-  PASTA = "pasta",
-  MAINS = "mains",
-  ONE_POT = "one-pot",
-  SIDES = "sides",
-  SAUCES = "sauces",
-  BREADS_PIZZA = "breads-pizza",
-  DESSERTS = "desserts",
-  DRINKS = "drinks",
+  APPETIZERS = 'appetizers',
+  PASTA = 'pasta',
+  MAINS = 'mains',
+  ONE_POT = 'one-pot',
+  SIDES = 'sides',
+  SAUCES = 'sauces',
+  BREADS_PIZZA = 'breads-pizza',
+  DESSERTS = 'desserts',
+  DRINKS = 'drinks',
 }

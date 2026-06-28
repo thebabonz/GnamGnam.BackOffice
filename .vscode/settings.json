@@ -1,0 +1,23 @@
+{
+  "editor.formatOnSave": true, // Enable format on save
+  "editor.defaultFormatter": "esbenp.prettier-vscode", // Use Prettier as the default formatter
+  "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "editor.codeActionsOnSave": {
+    // Run ESLint fixes on save
+    "source.fixAll": "explicit",
+    "source.organizeImports": "never",
+    "source.sortMembers": "explicit"
+  },
+  // Specify working directories for ESLint
+  "eslint.workingDirectories": [
+    {
+      "directory": "../src",
+      "changeProcessCWD": true
+    }
+  ],
+  // https://mui.com/material-ui/guides/minimizing-bundle-size/#avoid-vs-code-auto-importing-from-barrel-files
+  "typescript.preferences.autoImportSpecifierExcludeRegexes": ["^@mui/[^/]+$"]
+}

@@ -1,12 +1,16 @@
-/* eslint-disable no-undef */
-import { useCallback, useState } from 'react';
+ 
+import type { Accept} from 'react-dropzone';
+
 import { useFormikContext } from 'formik';
-import { Accept, useDropzone } from 'react-dropzone';
-import { ClearIcon, DashCircleIcon, UploadIcon } from '../icons';
-import { Button, FormGroup, Stack, Typography, useTheme } from '@mui/material';
+import { useDropzone } from 'react-dropzone';
+import { useState, useCallback } from 'react';
+
+import { byteToMB } from 'src/utilities/funcUtils';
+import { Stack, Button , useTheme, FormGroup, Typography } from 'src/design';
+
 import Input from './Input';
-import { byteToMB } from 'utilities/funcUtils';
 import FormErrorMessage from './FormErrorMessage';
+import { ClearIcon, UploadIcon, DashCircleIcon } from '../icons';
 
 export const SUPPORTED_FORMATS = [
   'image/jpg',
@@ -333,12 +337,12 @@ export default ({ name, fileType, title, className, disabled }: Props) => {
               <Stack direction='row' alignItems='center' spacing={2}>
                 <div style={{ flexGrow: 1 }}>
                   <Input
-                    id={`table-search-id`}
-                    label={'File'}
+                    id="table-search-id"
+                    label="File"
                     name='table-search'
                     value={file.name}
                     className='input'
-                    readOnly={true}
+                    readOnly
                   />
                 </div>
 
@@ -432,14 +436,14 @@ export default ({ name, fileType, title, className, disabled }: Props) => {
                 Max: {byteToMB(getMaxDimensionFile()!)} MB
               </small>
             )}
-            <div></div>
+            <div />
           </div>
         </div>
       </div>
 
       {/* <InfoTooltip title={placeholder} name={name} /> */}
       {/* MEMO: l'InfoTooltip dev'essere l'ultimo elemento */}
-      {<FormErrorMessage error={formik.errors[name]} />}
+      <FormErrorMessage error={formik.errors[name]} />
     </div>
   );
 };

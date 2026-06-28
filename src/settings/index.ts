@@ -1,4 +1,4 @@
-const apiTimeoutMs = parseInt(process.env.REACT_APP_API_TIMEOUT_MS ?? '');
+const apiTimeoutMs = parseInt(import.meta.env.VITE_API_TIMEOUT_MS ?? '');
 
 const manageStringUrl = (s: string | undefined) => {
   if (s == null) {
@@ -11,10 +11,10 @@ const manageStringUrl = (s: string | undefined) => {
 };
 
 export default {
-  env: process.env.NODE_ENV,
-  baseUrl: manageStringUrl(process.env.REACT_APP_BASE_URL_API),
-  appBaseUrl: manageStringUrl(process.env.REACT_APP_BASE_URL),
+  env: import.meta.env.NODE_ENV,
+  apiBaseUrl: manageStringUrl(import.meta.env.VITE_BASE_URL_API),
+  appBaseUrl: manageStringUrl(import.meta.env.VITE_BASE_URL),
   apiTimeoutMs: apiTimeoutMs > 0 ? apiTimeoutMs : undefined,
-  loginUsername: process.env.REACT_APP_USERNAME,
-  loginPassword: process.env.REACT_APP_PASSWORD,
+  loginUsername: import.meta.env.VITE_USERNAME,
+  loginPassword: import.meta.env.VITE_PASSWORD,
 };

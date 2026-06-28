@@ -1,40 +1,23 @@
-import {
-  IconButton,
-  TableBody,
-  Table as MuiTable,
-  Tabs,
-  Tab,
-  TableContainer,
-  Tooltip,
-  alpha,
-  Stack,
-  Card,
-} from '@mui/material';
-import Icon from '../Icon';
-import Scrollbar from '../Scrollbar';
-import TableSelectedAction from './TableSelectedAction';
-import TableHeadCustom from './TableHeadCustom';
-import TableEmptyRows from './TableEmptyRows';
-import TablePaginationCustom from './TablePaginationCustom';
-import TableNoData from './TableNoData';
-import { emptyRows } from './utils';
-import {
-  BaseFilterValueType,
-  BaseTableFilterType,
-  ColumnDefType,
-  RowActionType,
-  SearchableSelectPropsType,
-  SortType,
-  TabTableFilterType,
-  TableFilterType,
-} from './types';
-import TableRow from './TableRow';
+import type { SortType, ColumnDefType, RowActionType, TabTableFilterType, BaseFilterValueType, BaseTableFilterType, SearchableSelectPropsType } from './types';
+
 import { useMemo, useState } from 'react';
+
+import { Card, Stack, TableBody, TableContainer, Table as MuiTable } from 'src/design';
+
+import { Scrollbar } from 'src/design';
+
+import TableRow from './TableRow';
+import { emptyRows } from './utils';
+import TableNoData from './TableNoData';
+import TableLoading from './TableLoading';
+import { TableFilterType } from './types';
+import TableEmptyRows from './TableEmptyRows';
+import TableHeadCustom from './TableHeadCustom';
 import TableTabFilter from './filters/TableTabFilter';
-import LoadingCmp from '../LoadingCmp';
+import TableSelectedAction from './TableSelectedAction';
+import TablePaginationCustom from './TablePaginationCustom';
 import TableSearchFilter from './filters/TableSearchFilter';
 import TableSearchableSelect from './TableSearchableSelect';
-import TableLoading from './TableLoading';
 
 type PropsType<T> = {
   columns: ColumnDefType<T>[];
@@ -54,14 +37,19 @@ type PropsType<T> = {
   rowsPerPage?: number;
   onPageChange: (page: number) => void;
   onChangeRowsPerPage: (rowsPerPage: number) => void;
+  rowDisabled?: (row: T) => boolean;
+  hideSelectedLabel?: boolean;
   selectable?: boolean;
-  selected?: unknown[];
-  onSelectedRowsChanged?: (selected: unknown[]) => void;
+  selected?: unknown[] | ((row: T) => boolean);
+  onSelectedRowsChanged?: (selected: unknown[], selectedRows: T[]) => void;
+  canSelectRow?: (selected: unknown, selectedRow: T, newVal: boolean) => boolean;
+  multirowsActions?: RowActionType<T[]>[] | ((selectedRows: T[]) => RowActionType<T[]>[]);
   filters?: BaseTableFilterType[];
   filtersVal?: Record<string, BaseFilterValueType>;
   onFilterChanged?: (id: string, values: BaseFilterValueType) => void;
   hideColumnHeaders?: boolean;
   searchableSelect?: SearchableSelectPropsType<T>;
+  noPagination?: boolean;
 };
 
 export default function Table<T>({
@@ -75,6 +63,7 @@ export default function Table<T>({
   rowsPerPage = 5,
   onPageChange,
   onChangeRowsPerPage,
+  rowDisabled,
   order,
   orderBy,
   onSort,
@@ -83,13 +72,17 @@ export default function Table<T>({
   expandable = false,
   onChangeDense,
   selectable = false,
+  hideSelectedLabel = false,
   selected = [],
   onSelectedRowsChanged,
+  canSelectRow,
+  multirowsActions,
   filters,
   filtersVal,
   onFilterChanged,
   hideColumnHeaders = false,
   searchableSelect,
+  noPagination = false,
 }: PropsType<T>) {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
@@ -103,63 +96,102 @@ export default function Table<T>({
 
   const getRowKey = (r: T) => (r != null ? (r as any)[rowIdKey] : undefined);
 
-  const tabFilter = useMemo(() => {
-    return filters?.find((o) => o.type === TableFilterType.TAB) as TabTableFilterType | undefined;
-  }, [filters]);
-  const otherFilters = useMemo(() => {
-    return filters?.filter((o) => o.type !== TableFilterType.TAB);
-  }, [filters]);
+  const tabFilter = useMemo(() => filters?.find((o) => o.type === TableFilterType.TAB) as TabTableFilterType | undefined, [filters]);
+  const otherFilters = useMemo(() => filters?.filter((o) => o.type !== TableFilterType.TAB), [filters]);
+
+  const selectedArray = useMemo(() => (Array.isArray(selected) ? selected : rows.filter(selected).map(getRowKey)), [selected]);
+
+  const rowDisabledArray = useMemo(() => (rowDisabled != null ? rows.filter(rowDisabled).map(getRowKey) : []), [rowDisabled]);
 
   const onSelectRow = (id: unknown) => {
     if (onSelectedRowsChanged != null) {
-      const tmp = [...selected];
+      const tmp = [...selectedArray];
       const idx = tmp.indexOf(id);
+
+      let willBeChecked = false;
       if (idx == -1) {
         tmp.push(id);
+        willBeChecked = true;
       } else {
         tmp.splice(idx, 1);
       }
-      onSelectedRowsChanged(tmp);
+
+      if (canSelectRow != null) {
+        const row = rows.find((r) => (r as any)[rowIdKey] === id);
+        if (row != null) {
+          if (canSelectRow(id, row, willBeChecked)) {
+            onSelectedRowsChanged(
+              tmp,
+              rows.filter((o) => tmp.includes(getRowKey(o)))
+            );
+          }
+        }
+      } else {
+        onSelectedRowsChanged(
+          tmp,
+          rows.filter((o) => tmp.includes(getRowKey(o)))
+        );
+      }
     }
   };
   const onSelectAllRows = (checked: boolean, newSelecteds: unknown[]) => {
     if (onSelectedRowsChanged != null) {
-      const tmp = [...selected];
+      const tmp = [...selectedArray];
       if (checked) {
         newSelecteds.forEach((id) => {
           const idx = tmp.indexOf(id);
           if (idx == -1) {
-            tmp.push(id);
+            let pushSelect = true;
+            if (canSelectRow != null) {
+              pushSelect = false;
+              const row = rows.find((r) => (r as any)[rowIdKey] === id);
+              if (row != null) {
+                if (canSelectRow(id, row, true)) {
+                  pushSelect = true;
+                }
+              }
+            }
+            if (pushSelect) {
+              tmp.push(id);
+            }
           }
         });
       } else {
         newSelecteds.forEach((id) => {
           const idx = tmp.indexOf(id);
           if (idx > -1) {
-            tmp.splice(idx, 1);
+            let spliceSelect = true;
+            if (canSelectRow != null) {
+              spliceSelect = false;
+              const row = rows.find((r) => (r as any)[rowIdKey] === id);
+              if (row != null) {
+                if (canSelectRow(id, row, false)) {
+                  spliceSelect = true;
+                }
+              }
+            }
+
+            if (spliceSelect) {
+              tmp.splice(idx, 1);
+            }
           }
         });
       }
-      onSelectedRowsChanged(tmp);
+      onSelectedRowsChanged(
+        tmp,
+        rows.filter((o) => tmp.includes(getRowKey(o)))
+      );
     }
   };
 
-  const notFound = useMemo(() => {
-    return (
-      filtersVal != null && Object.keys(filtersVal).filter((k) => filtersVal[k] != null).length > 0
-    );
-  }, [filtersVal]);
+  const notFound = useMemo(() => filtersVal != null && Object.keys(filtersVal).filter((k) => filtersVal[k] != null).length > 0, [filtersVal]);
 
   return (
     <Card>
       {/* <CardHeader title={title} subheader={subheader} sx={{ mb: 3 }} /> */}
 
       {tabFilter && (
-        <TableTabFilter
-          selectedVal={filtersVal?.[tabFilter.id]}
-          tabs={tabFilter.values}
-          onChange={(val) => onFilterChanged?.(tabFilter.id, val)}
-        />
+        <TableTabFilter selectedVal={filtersVal?.[tabFilter.id]} tabs={tabFilter.values} onChange={(val) => onFilterChanged?.(tabFilter.id, val)} />
       )}
 
       {otherFilters != null && otherFilters.length > 0 && (
@@ -173,56 +205,57 @@ export default function Table<T>({
           sx={{
             p: 2.5,
             // pr: { xs: 2.5, md: 1 },
-          }}>
-          {otherFilters.map((f) => {
-            return (
-              <TableSearchFilter
-                key={`search-filter-${f.id}`}
-                selectedVal={filtersVal?.[f.id]}
-                onChange={(val) => onFilterChanged?.(f.id, val)}
-              />
-            );
-          })}
+          }}
+        >
+          {otherFilters.map((f) => (
+            <TableSearchFilter key={`search-filter-${f.id}`} selectedVal={filtersVal?.[f.id]} onChange={(val) => onFilterChanged?.(f.id, val)} />
+          ))}
         </Stack>
       )}
 
       <TableContainer sx={{ position: 'relative', overflow: 'unset' }}>
         {selectable && (
-          <TableSelectedAction
+          <TableSelectedAction<T>
             dense={dense}
-            numSelected={selected.length}
+            numSelected={selectedArray.length}
+            selected={selectedArray}
             rowCount={totalCount}
+            hideLabel={hideSelectedLabel}
             onSelectAllRows={(checked) =>
               onSelectAllRows?.(
                 checked,
-                rows.map((row) => getRowKey(row)),
+                rows.map((row) => getRowKey(row))
               )
             }
-            action={
-              <Tooltip title='Delete'>
-                <IconButton color='primary' onClick={() => setShowConfirmDialog(true)}>
-                  <Icon icon='solar:trash-bin-trash-bold' />
-                </IconButton>
-              </Tooltip>
-            }
+            actions={multirowsActions}
+            // action={
+            //   <Tooltip title='Delete'>
+            //     <IconButton color='primary' onClick={() => setShowConfirmDialog(true)}>
+            //       <Icon icon='solar:trash-bin-trash-bold' />
+            //     </IconButton>
+            //   </Tooltip>
+            // }
           />
         )}
 
         <Scrollbar>
-          <MuiTable size={dense ? 'small' : 'medium'} /* sx={{ minWidth: 960 }} */>
+          <MuiTable
+            size={dense ? 'small' : 'medium'}
+            /* sx={{ minWidth: 960 }} */
+          >
             {(selectable || !hideColumnHeaders) && (
               <TableHeadCustom
                 order={order}
                 orderBy={orderBy}
                 columns={columns}
                 rowCount={totalCount}
-                numSelected={selected.length}
+                numSelected={selectedArray.length}
                 onSort={onSort}
                 selectable={selectable}
                 onSelectAllRows={(checked) =>
                   onSelectAllRows?.(
                     checked,
-                    rows.map((row) => getRowKey(row)),
+                    rows.map((row) => getRowKey(row))
                   )
                 }
               />
@@ -241,38 +274,34 @@ export default function Table<T>({
                     actions={actions}
                     expandable={expandable}
                     selectable={selectable}
-                    selected={selected.includes(getRowKey(row))}
-                    onSelectRow={() =>
-                      onSelectRow != null ? onSelectRow(getRowKey(row)) : undefined
-                    }
+                    disabled={rowDisabledArray.includes(getRowKey(row))}
+                    selected={selectedArray.includes(getRowKey(row))}
+                    onSelectRow={() => (onSelectRow != null ? onSelectRow(getRowKey(row)) : undefined)}
                     // onDeleteRow={() => handleDeleteRow(row.id)}
                     // onViewRow={() => handleViewRow(row.id)}
                   />
                 ))
               ) : (
                 <>
-                  <TableEmptyRows
-                    height={denseHeight}
-                    emptyRows={emptyRows(page, rowsPerPage, totalCount)}
-                  />
+                  <TableEmptyRows height={denseHeight} emptyRows={emptyRows(page, rowsPerPage, totalCount)} />
 
                   <TableNoData notFound={notFound} />
                 </>
               )}
 
-              {searchableSelect != null &&
-                (searchableSelect.enabled == null || searchableSelect.enabled) && (
-                  <TableSearchableSelect rowIdKey={rowIdKey} {...searchableSelect} />
-                )}
+              {searchableSelect != null && (searchableSelect.enabled == null || searchableSelect.enabled) && (
+                <TableSearchableSelect rowIdKey={rowIdKey} {...searchableSelect} />
+              )}
             </TableBody>
           </MuiTable>
         </Scrollbar>
       </TableContainer>
 
       <TablePaginationCustom
+        noPagination={noPagination}
         count={totalCount}
-        page={page}
-        rowsPerPage={rowsPerPage}
+        page={noPagination ? 0 : page}
+        rowsPerPage={noPagination ? totalCount : rowsPerPage}
         onPageChange={(e, p) => onPageChange(p)}
         onRowsPerPageChange={(e) => onChangeRowsPerPage(Number(e.target.value))}
         //

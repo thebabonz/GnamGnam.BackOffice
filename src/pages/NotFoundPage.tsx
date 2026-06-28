@@ -1,22 +1,24 @@
 import { m } from 'framer-motion';
-import { MotionContainer, varBounce } from 'components/common/animate';
-import { Button, Stack, Typography } from '@mui/material';
-import RouterLink from 'routes/RouterLink';
-import urlUtils from 'utilities/urlUtils';
-import { LangDictionaryEnum, useTranslate } from 'locales';
+
+import RouterLink from 'src/routes/RouterLink';
+
+import urlUtils from 'src/utilities/urlUtils';
+import { Stack, Button, Typography } from 'src/design';
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+import { varBounce, MotionContainer } from 'src/design/components/animate';
 
 export default () => {
   const { t } = useTranslate();
   return (
     <MotionContainer>
       <Stack alignItems='center'>
-        <m.div variants={varBounce().in}>
+        <m.div variants={varBounce('in')}>
           <Typography variant='h3' sx={{ mb: 2 }}>
             {t(LangDictionaryEnum.NOT_FOUND_TITLE)}
           </Typography>
         </m.div>
 
-        <m.div variants={varBounce().in}>
+        <m.div variants={varBounce('in')}>
           <Typography sx={{ color: 'text.secondary' }}>
             {t(LangDictionaryEnum.NOT_FOUND_SUBTITLE)}
           </Typography>

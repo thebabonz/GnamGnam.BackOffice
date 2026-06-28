@@ -1,89 +1,45 @@
-import Box from '@mui/material/Box';
-
-import Main from './DashboardLayout/Main.tsx';
-import Header from './DashboardLayout/Header.tsx';
-import NavMini from './DashboardLayout/NavMini.tsx';
-import NavVertical from './DashboardLayout/NavVertical.tsx';
-import NavHorizontal from './DashboardLayout/NavHorizontal.tsx';
-import { useSettingsStore } from 'store/settingsStore.tsx';
-import { useResponsive } from 'hooks/use-responsive.ts';
-import { useState } from 'react';
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 
-// ----------------------------------------------------------------------
+import { usePathname } from 'src/routes/hooks';
 
-// eslint-disable-next-line @typescript-eslint/ban-types
-type Props = {};
+import { LoadingScreen } from 'src/design/components/loading-screen';
+import { DashboardLayout as InternalDashboardLayout } from 'src/design';
 
-export default function DashboardLayout({}: Props) {
-  const settings = useSettingsStore();
-  const [menuOpened, setMenuOpened] = useState(false);
+import getDashboardConfig from './getDashboardConfig';
 
-  const lgUp = useResponsive('up', 'lg');
-
-  const isHorizontal = settings.themeLayout === 'horizontal';
-
-  const isMini = settings.themeLayout === 'mini';
-
-  const renderNavMini = <NavMini />;
-
-  const renderHorizontal = <NavHorizontal />;
-
-  const renderNavVertical = (
-    <NavVertical openNav={menuOpened} onCloseNav={() => setMenuOpened(false)} />
-  );
-
-  if (isHorizontal) {
-    return (
-      <>
-        <Header onOpenNav={() => setMenuOpened(true)} />
-
-        {lgUp ? renderHorizontal : renderNavVertical}
-
-        <Main>
-          <Outlet />
-        </Main>
-      </>
-    );
-  }
-
-  if (isMini) {
-    return (
-      <>
-        <Header onOpenNav={() => setMenuOpened(true)} />
-
-        <Box
-          sx={{
-            minHeight: 1,
-            display: 'flex',
-            flexDirection: { xs: 'column', lg: 'row' },
-          }}>
-          {lgUp ? renderNavMini : renderNavVertical}
-
-          <Main>
-            <Outlet />
-          </Main>
-        </Box>
-      </>
-    );
-  }
+export default function DashboardLayout() {
+  const pathname = usePathname();
+  const data = getDashboardConfig();
 
   return (
-    <>
-      <Header onOpenNav={() => setMenuOpened(true)} />
-
-      <Box
-        sx={{
-          minHeight: 1,
-          display: 'flex',
-          flexDirection: { xs: 'column', lg: 'row' },
-        }}>
-        {renderNavVertical}
-
-        <Main>
-          <Outlet />
-        </Main>
-      </Box>
-    </>
+    <InternalDashboardLayout
+      menu={{
+        data,
+        config: {
+          expandable: false,
+        },
+      }}
+      account={{
+        drawer: true,
+      }}
+    >
+      <Suspense key={pathname} fallback={<LoadingScreen />}>
+        <Outlet />
+      </Suspense>
+    </InternalDashboardLayout>
   );
 }
+
+// function getFilteredNavData() {
+//
+//       const retFilteredItems = allMenuVoices.map((o) => {
+//         o.items = o.items.filter(
+//           (i) => (i.roles == null || i.roles.includes(user.role)) && i.visible,
+//         );
+//         return o;
+//       });
+//       const retFiltered = retFilteredItems.filter(
+//         (o) => (o.roles == null || o.roles.includes(user.role)) && o.visible && o.items.length > 0,
+//       );
+// }

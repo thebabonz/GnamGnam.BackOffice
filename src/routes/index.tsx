@@ -1,32 +1,32 @@
-import AuthPermissionWrapper from "components/auth/AuthPermissionWrapper";
-import DashboardLayout from "layout/DashboardLayout";
-import UnauthLayout from "layout/UnauthLayout";
-import AddAppUserPage from "pages/app/appUsers/AddAppUserPage";
-import AppUsersPage from "pages/app/appUsers/AppUsersPage";
-import EditAppUserPage from "pages/app/appUsers/EditAppUserPage";
-import AddBoUserPage from "pages/app/boUsers/AddBoUserPage";
-import BoUsersPage from "pages/app/boUsers/BoUsersPage";
-import EditBoUserPage from "pages/app/boUsers/EditBoUserPage";
-import RecipeExtractTaskTablePage from "pages/app/recipeExtrackTasks/RecipeExtractTaskTablePage";
-import AddReportTemplatePage from "pages/app/reportTemplates/AddReportTemplatePage";
-import EditReportTemplatePage from "pages/app/reportTemplates/EditReportTemplatePage";
-import ReportTemplatesPage from "pages/app/reportTemplates/ReportTemplatesPage";
-import ChangeTemporaryPasswordPage from "pages/auth/ChangeTemporaryPasswordPage";
-import ForgotPasswordPage from "pages/auth/ForgotPasswordPage";
-import ResetPasswordPage from "pages/auth/ResetPasswordPage";
-import LandingPage from "pages/LandingPage";
-import React from "react";
-import {
-  createBrowserRouter,
-  RouteObject,
-  RouterProvider,
-} from "react-router-dom";
-import AuthWrapper from "../components/auth/AuthWrapper";
-import UnauthWrapper from "../components/auth/UnauthWrapper";
-import HomePage from "../pages/app/HomePage";
-import LoginPage from "../pages/auth/LoginPage";
-import NotFoundPage from "../pages/NotFoundPage";
-import urlUtils from "../utilities/urlUtils";
+import type { RouteObject } from 'react-router-dom';
+
+import React from 'react';
+import { RouterProvider, createBrowserRouter } from 'react-router-dom';
+
+import LandingPage from 'src/pages/LandingPage';
+import UnauthLayout from 'src/layout/UnauthLayout';
+import DashboardLayout from 'src/layout/DashboardLayout';
+import BoUsersPage from 'src/pages/app/boUsers/BoUsersPage';
+import AppUsersPage from 'src/pages/app/appUsers/AppUsersPage';
+import DatabasePage from 'src/pages/app/devTools/DatabasePage';
+import AddBoUserPage from 'src/pages/app/boUsers/AddBoUserPage';
+import ResetPasswordPage from 'src/pages/auth/ResetPasswordPage';
+import EditBoUserPage from 'src/pages/app/boUsers/EditBoUserPage';
+import ForgotPasswordPage from 'src/pages/auth/ForgotPasswordPage';
+import AddAppUserPage from 'src/pages/app/appUsers/AddAppUserPage';
+import EditAppUserPage from 'src/pages/app/appUsers/EditAppUserPage';
+import ChangeTemporaryPasswordPage from 'src/pages/auth/ChangeTemporaryPasswordPage';
+
+import AuthPermissionWrapper from 'src/components/auth/AuthPermissionWrapper';
+
+import urlUtils from '../utilities/urlUtils';
+import HomePage from '../pages/app/HomePage';
+import LoginPage from '../pages/auth/LoginPage';
+import NotFoundPage from '../pages/NotFoundPage';
+import AuthWrapper from '../components/auth/AuthWrapper';
+import UnauthWrapper from '../components/auth/UnauthWrapper';
+import RecipeExtractTaskTablePage from 'src/pages/app/recipeExtrackTasks/RecipeExtractTaskTablePage';
+import RecipeTablePage from 'src/pages/app/recipes/RecipeTablePage';
 
 /* import { Role } from "../shared";
  */
@@ -52,59 +52,49 @@ const authRoutes: RouteType[] = [
       },
       {
         path: urlUtils.app.appUsers.table(),
-        name: null,
+        name: () => 'Utenti app',
         element: <AppUsersPage />,
       },
       {
         path: urlUtils.app.appUsers.edit(),
-        name: null,
+        name: () => 'Modifica',
         element: <EditAppUserPage />,
       },
       {
         path: urlUtils.app.appUsers.add(),
-        name: null,
+        name: () => 'Nuovo',
         element: <AddAppUserPage />,
       },
       {
+        path: urlUtils.app.recipes.table(),
+        name: () => 'Ricette',
+        element: <RecipeTablePage />,
+      },
+      {
+        path: urlUtils.app.recipesExtractionTasks.table(),
+        name: () => 'Estrazione ricette',
+        element: <RecipeExtractTaskTablePage />,
+      },
+      {
         path: urlUtils.app.boUsers.table(),
-        name: null,
+        name: () => 'Utenti BO',
         element: <BoUsersPage />,
       },
       {
         path: urlUtils.app.boUsers.edit(),
-        name: null,
+        name: () => 'Modifica',
         element: <EditBoUserPage />,
       },
       {
         path: urlUtils.app.boUsers.add(),
-        name: null,
+        name: () => 'Nuovo',
         element: <AddBoUserPage />,
       },
       {
-        path: urlUtils.app.recipeExtrackTasks.table(),
-        name: null,
-        element: <RecipeExtractTaskTablePage />,
+        path: urlUtils.app.devTools.db(),
+        name: () => 'Database',
+        element: <DatabasePage />,
       },
-      {
-        path: urlUtils.app.templates.table(),
-        name: null,
-        element: <ReportTemplatesPage />,
-      },
-      {
-        path: urlUtils.app.templates.add(),
-        name: null,
-        element: <AddReportTemplatePage />,
-      },
-      {
-        path: urlUtils.app.templates.edit(),
-        name: null,
-        element: <EditReportTemplatePage />,
-      },
-      // {
-      //   path: urlUtils.app.devTools.db(),
-      //   name: null,
-      //   element: <DatabasePage />,
-      // },
     ],
   },
 ];
@@ -156,33 +146,17 @@ const publicRoutes: RouteType[] = [
   },
 ];
 
-export const allRoutes: RouteType[] = [
-  ...authRoutes,
-  ...unauthRoutes,
-  ...publicRoutes,
-];
+export const allRoutes: RouteType[] = [...authRoutes, ...unauthRoutes, ...publicRoutes];
 
-const getRelativeUrl = (absoluteUrl: string, parentUrl: string): string => {
+const getRelativeUrl = (absoluteUrl: string, parentUrl: string): string =>
   // return absoluteUrl.replace(parentUrl, '');
-  return absoluteUrl;
-};
-
-const manageRouteChildren = (
-  rArray: RouteType[] | undefined
-): RouteObject[] | undefined =>
-  rArray?.map((r) => {
-    return {
-      path: r.path,
-      element: (
-        <AuthPermissionWrapper permissions={r.permissions}>
-          {r.element}
-        </AuthPermissionWrapper>
-      ),
-      children: manageRouteChildren(
-        r.children?.map((c) => ({ ...c, path: getRelativeUrl(c.path, r.path) }))
-      ),
-    };
-  }) ?? undefined;
+  absoluteUrl;
+const manageRouteChildren = (rArray: RouteType[] | undefined): RouteObject[] | undefined =>
+  rArray?.map((r) => ({
+    path: r.path,
+    element: <AuthPermissionWrapper permissions={r.permissions}>{r.element}</AuthPermissionWrapper>,
+    children: manageRouteChildren(r.children?.map((c) => ({ ...c, path: getRelativeUrl(c.path, r.path) }))),
+  })) ?? undefined;
 
 export default () => {
   const router = createBrowserRouter([
@@ -202,11 +176,11 @@ export default () => {
       children: manageRouteChildren(r.children),
     })),
     {
-      path: "*",
+      path: '*',
       element: <UnauthLayout />,
       children: [
         {
-          path: "*",
+          path: '*',
           element: <NotFoundPage />,
         },
       ],

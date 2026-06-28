@@ -1,32 +1,11 @@
-import Box from '@mui/material/Box';
-import Paper from '@mui/material/Paper';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
-import Avatar from '@mui/material/Avatar';
-import Collapse from '@mui/material/Collapse';
-import MenuItem from '@mui/material/MenuItem';
-import {
-  Autocomplete,
-  CircularProgress,
-  InputBase,
-  TableRow as MuiTableRow,
-  TableRow,
-  TextField,
-  debounce,
-} from '@mui/material';
-import Checkbox from '@mui/material/Checkbox';
-import TableCell from '@mui/material/TableCell';
-import IconButton from '@mui/material/IconButton';
-import ListItemText from '@mui/material/ListItemText';
+import type { SearchableSelectPropsType } from './types';
 
-import { ColumnDefType, RowActionType, SearchableSelectPropsType } from './types';
-import Icon from '../Icon';
-import CustomPopover, { usePopover } from '../custom-popover';
-import { ConfirmDialog } from 'components/common/dialogs';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DEBOUNCE_MS_VALUE } from 'types/common';
-import api from 'api';
-import { LangDictionaryEnum, useTranslate } from 'locales';
+import { useMemo, useState, useEffect, useCallback } from 'react';
+
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+import { debounce, TableRow, TableCell, TextField, Autocomplete, CircularProgress } from 'src/design';
+
+import { DEBOUNCE_MS_VALUE } from 'src/types/common';
 
 // ----------------------------------------------------------------------
 
@@ -35,7 +14,7 @@ type Props<T> = SearchableSelectPropsType<T> & {
 };
 
 export default function TableSearchableSelect<T>({ rowIdKey, fetchApi, render, onAdd }: Props<T>) {
-  const { t } = useTranslate(); 
+  const { t } = useTranslate();
   const [srcTxt, setSrcTxt] = useState<string>('');
 
   // const onKeyUp = () => {
@@ -98,7 +77,6 @@ export default function TableSearchableSelect<T>({ rowIdKey, fetchApi, render, o
           //   setOpenFirmwareCB(false);
           // }}
           onChange={(e, v, r) => {
-            console.log('onChange', e, v, r);
             if (v != null) {
               onAdd(v);
             }
@@ -108,9 +86,7 @@ export default function TableSearchableSelect<T>({ rowIdKey, fetchApi, render, o
             //   v.map((o) => o.id!),
             // );
           }}
-          isOptionEqualToValue={(option, value) =>
-            (option as any)[rowIdKey] === (value as any)[rowIdKey]
-          }
+          isOptionEqualToValue={(option, value) => (option as any)[rowIdKey] === (value as any)[rowIdKey]}
           getOptionLabel={(option) => render(option) ?? ''}
           options={opts}
           loading={loading}
@@ -127,7 +103,7 @@ export default function TableSearchableSelect<T>({ rowIdKey, fetchApi, render, o
                 ...params.InputProps,
                 endAdornment: (
                   <>
-                    {loading ? <CircularProgress color='inherit' size={20} /> : null}
+                    {loading ? <CircularProgress color="inherit" size={20} /> : null}
                     {params.InputProps.endAdornment}
                   </>
                 ),

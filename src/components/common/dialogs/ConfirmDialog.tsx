@@ -1,24 +1,18 @@
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
+import type { ConfirmDialogProps } from './types';
 
-import { ConfirmDialogProps } from './types';
+import { Stack, Button, Dialog, DialogTitle, DialogActions, DialogContent } from 'src/design';
 
 // ----------------------------------------------------------------------
 
-export default function ConfirmDialog({
-  title,
-  content,
-  action,
-  open,
-  onClose,
-  ...other
-}: ConfirmDialogProps) {
+export default function ConfirmDialog({ title, titleIcon, content, action, open, onClose, ...other }: ConfirmDialogProps) {
   return (
     <Dialog fullWidth maxWidth="xs" open={open} onClose={onClose} {...other}>
-      <DialogTitle sx={{ pb: 2 }}>{title}</DialogTitle>
+      <DialogTitle sx={{ pb: 2 }}>
+        <Stack flexDirection="row" sx={{ gap: 2 }}>
+          {titleIcon}
+          {title}
+        </Stack>
+      </DialogTitle>
 
       {content && <DialogContent sx={{ typography: 'body2' }}> {content} </DialogContent>}
 

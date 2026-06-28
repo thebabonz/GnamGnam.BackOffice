@@ -1,27 +1,18 @@
-import { ReactNode, forwardRef } from 'react';
-import { GenericModalPropsType, MessageBoxButtonType, ModalType } from './types';
-import { TransitionProps } from '@mui/material/transitions';
-import {
-  AppBar,
-  Box,
-  Button,
-  Container,
-  Dialog,
-  DialogTitle,
-  Divider,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemText,
-  Slide,
-  Toolbar,
-  Typography,
-} from '@mui/material';
-import Icon from '../Icon';
-import { useResponsive } from 'hooks/use-responsive';
+import type { ReactNode } from 'react';
+import type { TransitionProps } from 'src/design';
+import type { MessageBoxButtonType, GenericModalPropsType } from './types';
+
+import { forwardRef } from 'react';
+
+import { Slide, AppBar, Dialog, Toolbar, Container, IconButton, Typography, DialogTitle } from 'src/design';
+
+import { useResponsive } from 'src/hooks/use-responsive';
+
+import { ModalType } from './types';
+import GenericIcon from '../../../design/components/GenericIcon';
 
 type PropsType = GenericModalPropsType & {
-  title: string;
+  title: string | ReactNode;
   message?: string;
   type?: ModalType;
   children?: ReactNode;
@@ -29,7 +20,6 @@ type PropsType = GenericModalPropsType & {
   buttons?: MessageBoxButtonType[];
   backBtn?: boolean;
   onBack?: () => void;
-  backdropClassName?: string;
 };
 
 const Transition = forwardRef(
@@ -37,8 +27,8 @@ const Transition = forwardRef(
     props: TransitionProps & {
       children: React.ReactElement;
     },
-    ref: React.Ref<unknown>,
-  ) => <Slide direction='up' ref={ref} {...props} />,
+    ref: React.Ref<unknown>
+  ) => <Slide direction="up" ref={ref} {...props} />
 );
 
 export default ({
@@ -53,7 +43,7 @@ export default ({
   backBtn = false,
   onBack,
   className,
-  backdropClassName,
+  hideBackdrop = false,
 }: PropsType) => {
   const lgUp = useResponsive('up', 'lg');
 
@@ -62,26 +52,38 @@ export default ({
       fullScreen={!lgUp}
       className={className}
       open={show}
+      fullWidth={large}
+      sx={{
+        '& .MuiDialog-container': {
+          '& .MuiPaper-root': {
+            minWidth: lgUp && large ? '80%' : undefined,
+            minHeight: lgUp && large ? '80%' : undefined,
+            '& .MuiContainer-root': {
+              flexGrow: 1,
+            },
+          },
+        },
+      }}
       onClose={onClose}
-      TransitionComponent={Transition}>
+      hideBackdrop={hideBackdrop}
+      TransitionComponent={Transition}
+    >
       {!lgUp ? (
-        <>
-          <AppBar position='relative' color='default'>
-            <Toolbar>
-              <IconButton color='inherit' edge='start' onClick={onClose}>
-                <Icon icon='mingcute:close-line' />
-              </IconButton>
+        <AppBar position="relative" color="default">
+          <Toolbar>
+            <IconButton color="inherit" edge="start" onClick={onClose}>
+              <GenericIcon icon="mingcute:close-line" />
+            </IconButton>
 
-              <Typography variant='h6' sx={{ flex: 1, ml: 2 }}>
-                {/* Sound */}
-              </Typography>
+            <Typography variant="h6" sx={{ flex: 1, ml: 2, alignSelf: 'stretch' }} noWrap>
+              {/* Sound */}
+            </Typography>
 
-              {/* <Button autoFocus color='inherit' variant='contained' onClick={onClose}>
+            {/* <Button autoFocus color='inherit' variant='contained' onClick={onClose}>
                 Save
               </Button> */}
-            </Toolbar>
-          </AppBar>
-        </>
+          </Toolbar>
+        </AppBar>
       ) : undefined}
       <Container
         sx={{
@@ -91,11 +93,22 @@ export default ({
           flexDirection: 'column',
           minWidth: (theme) => (lgUp ? 600 : undefined),
           paddingBottom: (theme) => theme.spacing(2),
-        }}>
-        {!lgUp ? (
-          <Typography variant='h4' sx={{ position: 'relative' }}>
-            {title}
-            {/* <Icon
+        }}
+      >
+        {title != null && (
+          <>
+            {!lgUp ? (
+              <Typography
+                variant="h4"
+                sx={{
+                  position: 'relative',
+                  marginTop: (theme) => theme.spacing(2),
+                  marginBottom: (theme) => theme.spacing(2),
+                  textAlign: 'center',
+                }}
+              >
+                {title}
+                {/* <Icon
               icon={'mingcute:right-fill'}
               sx={{
                 width: 112,
@@ -105,10 +118,27 @@ export default ({
                 position: 'absolute',
               }}
             /> */}
-          </Typography>
-        ) : (
-          <DialogTitle sx={{ position: 'relative' }}>{title}</DialogTitle>
+              </Typography>
+            ) : (
+              <>
+                <DialogTitle sx={{ position: 'relative' }}>{title}</DialogTitle>
+                <IconButton
+                  aria-label="close"
+                  onClick={onClose}
+                  sx={(theme) => ({
+                    position: 'absolute',
+                    right: 8,
+                    top: 8,
+                    color: theme.palette.grey[500],
+                  })}
+                >
+                  <GenericIcon icon="radix-icons:cross-2" width={lgUp ? 32 : 64} />
+                </IconButton>
+              </>
+            )}
+          </>
         )}
+
         {children}
       </Container>
     </Dialog>

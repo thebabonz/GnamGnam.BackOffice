@@ -1,18 +1,24 @@
-import { Stack, Typography } from "@mui/material";
-import api from "api";
-import { getErrorMessage } from "api/errorUtils";
-import Form from "components/common/form/Form";
-import LoadingWrapper from "components/common/LoadingWrapper";
-import { useTranslate } from "locales";
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useToastStore } from "store/toastStore";
-import { BoUserCmp } from "types/user";
-import urlUtils from "utilities/urlUtils";
-import { ObjectSchema, object, string } from "yup";
-import BoUserFormContent from "./BoUserFormContent";
+import type { ObjectSchema } from 'yup';
+import type { BoUserType } from 'src/types/boUsers';
 
-export const FAKE_NEW_ID = "new";
+import { object, string } from 'yup';
+import { useNavigate } from 'react-router-dom';
+import { useMemo, useState, useEffect } from 'react';
+
+import { Stack, Typography } from 'src/design';
+
+import api from 'src/api';
+import urlUtils from 'src/utilities/urlUtils';
+import { useToastStore } from 'src/store/toastStore';
+import { getErrorMessage } from 'src/api/errorUtils';
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+
+import Form from 'src/components/common/form/Form';
+import LoadingWrapper from 'src/components/common/LoadingWrapper';
+
+import BoUserFormContent from './BoUserFormContent';
+
+export const FAKE_NEW_ID = 'new';
 
 type PropsType = {
   id?: string;
@@ -24,15 +30,14 @@ export default function BoUserForm({ id }: PropsType) {
   const { t } = useTranslate();
   const { error: toastError } = useToastStore();
 
-  const getInitFormData = () => {
-    return {
-      id: "",
-      email: "",
+  const getInitFormData = () =>
+    ({
+      id: '',
+      email: '',
       role: null,
-    } as BoUserCmp;
-  };
+    }) as BoUserType;
 
-  const [formData, setFormData] = useState<BoUserCmp>(getInitFormData());
+  const [formData, setFormData] = useState<BoUserType>(getInitFormData());
 
   const isNew = useMemo(() => id == null, [id]);
 
@@ -41,11 +46,11 @@ export default function BoUserForm({ id }: PropsType) {
       setFormData(getInitFormData());
     } else {
       setLoading(true);
-      api.boUser.getSingle(id!).then((res) => {
+      api.boUsers.getSingle(id!).then((res) => {
         setFormData({
           id: res.id,
-          // name: res.name,
-          // surname: res.surname,
+          name: res.name,
+          surname: res.surname,
           email: res.email,
           role: res.role,
         });
@@ -54,54 +59,39 @@ export default function BoUserForm({ id }: PropsType) {
     }
   }, [id]);
 
-  const onSubmit = async (values: BoUserCmp) => {
+  const onSubmit = async (values: BoUserType) => {
     try {
-      const prom = isNew
-        ? api.boUser.add(values)
-        : api.boUser.edit(id!, values);
-      return prom
-        .then(() => {
-          navigate(urlUtils.app.boUsers.table());
-        })
-        .catch((error) => {
-          toastError(getErrorMessage(error));
-        });
+      const prom = isNew ? api.boUsers.add(values) : api.boUsers.edit(id!, values);
+      await prom;
+
+      navigate(urlUtils.app.boUsers.table());
     } catch (error) {
-      console.error("Errore durante il salvataggio dell'utente BO", error);
+      toastError(getErrorMessage(error));
     }
   };
 
   const renderHead = (
     <Stack spacing={2} sx={{ mb: 5 }}>
-      <Typography variant="h4">{isNew ? t("Nuovo") : t("Modifica")}</Typography>
+      <Typography variant="h4">{isNew ? t(LangDictionaryEnum.BO_USER_SECTION_TITLE_NEW) : t(LangDictionaryEnum.BO_USER_SECTION_TITLE_EDIT)}</Typography>
     </Stack>
   );
 
   return (
     <LoadingWrapper loading={loading}>
       {renderHead}
-      <Form<BoUserCmp>
-        initialValues={formData}
-        onSubmit={onSubmit}
-        validationSchema={() => validationSchema(t)}
-      >
-        {(helpers) => {
-          return <BoUserFormContent id={id} helpers={helpers} />;
-        }}
+      <Form<BoUserType> initialValues={formData} onSubmit={onSubmit} validationSchema={() => validationSchema(t)}>
+        {(helpers) => <BoUserFormContent id={id} helpers={helpers} />}
       </Form>
     </LoadingWrapper>
   );
 }
 
-const validationSchema: (
+const validationSchema: (t: (s: string, placeholders?: Record<string, string | number>) => string) => ObjectSchema<BoUserType> = (
   t: (s: string, placeholders?: Record<string, string | number>) => string
-) => ObjectSchema<BoUserCmp> = (
-  t: (s: string, placeholders?: Record<string, string | number>) => string
-) => {
-  return object().shape({
-    // name: string().required(t("Nome richiesto")),
-    // surname: string().required(t("Cognome richiesto")),
-    email: string().email().required(t("Email richiesta")),
-    role: string().required(t("Ruolo richiesto")),
-  }) as ObjectSchema<BoUserCmp>;
-};
+) =>
+  object().shape({
+    name: string().required(t(LangDictionaryEnum.APP_USER_ERROR_FORM_NAME_REQUIRED)),
+    surname: string().required(t(LangDictionaryEnum.APP_USER_ERROR_FORM_SURNAME_REQUIRED)),
+    email: string().email().required(t(LangDictionaryEnum.APP_USER_ERROR_FORM_EMAIL_REQUIRED)),
+    role: string().required(t(LangDictionaryEnum.APP_USER_ERROR_FORM_ROLE_REQUIRED)),
+  }) as ObjectSchema<BoUserType>;

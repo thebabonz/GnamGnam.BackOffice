@@ -1,17 +1,11 @@
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Tooltip from '@mui/material/Tooltip';
-import MenuItem from '@mui/material/MenuItem';
-import IconButton from '@mui/material/IconButton';
-import LoadingButton from '@mui/lab/LoadingButton';
-import Stack, { StackProps } from '@mui/material/Stack';
+import type { ReactNode } from 'react';
+import type { StackProps } from 'src/design';
 
-import Icon from './Icon';
-import RouterLink from 'routes/RouterLink';
-import CustomPopover, { usePopover } from './custom-popover';
-import { Typography } from '@mui/material';
-import Label from './Label';
-import { ReactNode } from 'react';
+import RouterLink from 'src/routes/RouterLink';
+
+import { Stack, IconButton, Typography } from 'src/design';
+
+import Icon from '../../design/components/GenericIcon';
 
 // ----------------------------------------------------------------------
 
@@ -22,16 +16,7 @@ type Props = StackProps & {
   backLink: string;
 };
 
-export default function PageToolbar({
-  title,
-  titleSuffix,
-  subtitle,
-  backLink,
-  sx,
-  ...other
-}: Props) {
-  const popover = usePopover();
-
+export default function PageToolbar({ title, titleSuffix, subtitle, backLink, sx, ...other }: Props) {
   return (
     <>
       <Stack
@@ -39,20 +24,21 @@ export default function PageToolbar({
         direction={{ xs: 'column', md: 'row' }}
         sx={{
           mb: { xs: 3, md: 5 },
-        }}>
-        <Stack spacing={1} direction='row' alignItems='flex-start'>
+        }}
+      >
+        <Stack spacing={1} direction="row" alignItems="flex-start">
           <IconButton component={RouterLink} href={backLink}>
-            <Icon icon='eva:arrow-ios-back-fill' />
+            <Icon icon="eva:arrow-ios-back-fill" />
           </IconButton>
 
           <Stack spacing={0.5}>
-            <Stack spacing={1} direction='row' alignItems='center'>
-              <Typography variant='h4'> {title} </Typography>
+            <Stack spacing={1} direction="row" alignItems="center">
+              <Typography variant="h4"> {title} </Typography>
               {titleSuffix}
             </Stack>
 
             {subtitle && (
-              <Typography variant='body2' sx={{ color: 'text.disabled' }}>
+              <Typography variant="body2" sx={{ color: 'text.disabled' }}>
                 {subtitle}
               </Typography>
             )}

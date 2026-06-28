@@ -1,6 +1,8 @@
-import { Card, Container, Grid, Stack, Typography } from '@mui/material';
-import { useResponsive } from 'hooks/use-responsive';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
+import { useResponsive } from 'src/hooks/use-responsive';
+
+import { Card } from 'src/design';
 
 type Props = {
   children?: ReactNode;

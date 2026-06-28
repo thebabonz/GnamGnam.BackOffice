@@ -1,5 +1,6 @@
+import type { ReactElement} from 'react';
+
 import { create } from 'zustand';
-import { ReactElement, ReactNode } from 'react';
 
 type StateType = {
   modal: ReactElement | undefined;
@@ -10,15 +11,11 @@ type StateType = {
 export const useModalStore = create<StateType>((set, get) => ({
   modal: undefined,
   setModal: (m: ReactElement) =>
-    set(() => {
-      return {
+    set(() => ({
         modal: m,
-      };
-    }),
+      })),
   clearModal: () =>
-    set(() => {
-      return {
+    set(() => ({
         modal: undefined,
-      };
-    }),
+      })),
 }));

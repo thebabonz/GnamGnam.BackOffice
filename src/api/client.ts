@@ -1,15 +1,17 @@
+import type { TokenResponse } from './auth/types';
+
 import axios from 'axios';
+
+import { useAuthStore } from 'src/store/authStore';
+
 // import urlUtils from "utilities/urlUtils";
 import settings from '../settings';
-import urlUtils from 'utilities/urlUtils';
-import { useAuthStore } from 'store/authStore';
-import { refreshAccessToken, refreshTokenUrl } from './auth';
-import { TokenResponse } from './auth/types';
+import { refreshTokenUrl, refreshAccessToken } from './auth';
 // import { useAuthStore } from "store/authStore";
 // import { useAppStore } from "store/appStore";
 
 const instance = axios.create({
-  baseURL: settings.baseUrl,
+  baseURL: settings.apiBaseUrl,
   timeout: settings.apiTimeoutMs,
   headers: {
     Accept: 'application/json',
@@ -53,7 +55,7 @@ instance.interceptors.response.use(
           if (lastRefreshAccessTokenCall == null) {
             // MEMO: Faccio una sola chiamata per il refresh dell'access token.
             lastRefreshAccessTokenCall = refreshAccessToken().finally(
-              () => (lastRefreshAccessTokenCall = null),
+              () => (lastRefreshAccessTokenCall = null)
             );
           }
           const access_token = await lastRefreshAccessTokenCall;
@@ -66,9 +68,8 @@ instance.interceptors.response.use(
     }
 
     return Promise.reject(error); // Delegate error to calling side
-  },
+  }
 );
-
 
 instance.interceptors.request.use(
   (config) => {
@@ -80,7 +81,7 @@ instance.interceptors.request.use(
   },
   (error) => {
     Promise.reject(error);
-  },
+  }
 );
 
 export default instance;

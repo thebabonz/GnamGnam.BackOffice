@@ -1,14 +1,15 @@
-import { useParams } from "routes/hooks/use-params";
+import { useParams } from 'src/routes/hooks/use-params';
 
-import { Container } from "@mui/material";
-import ReportTemplateForm from "components/reportTemplates/ReportTemplateForm";
+import { Container } from 'src/design';
+
+import ReportTemplateForm from 'src/components/reportTemplates/ReportTemplateForm';
 
 export default () => {
   const { id } = useParams();
 
   return (
     <Container>
-      <ReportTemplateForm id={id}></ReportTemplateForm>
+      <ReportTemplateForm id={id} />
     </Container>
   );
 };

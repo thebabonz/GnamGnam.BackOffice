@@ -1,21 +1,23 @@
-import { Button, Container, useTheme } from "@mui/material";
-import api from "api";
-import ServerSideTable from "components/common/table/ServerSideTable";
-import {
-  ColumnDefType,
-  FilterValueType,
-  RowActionType,
-  SearchTableFilterType,
-  TableFilterType,
-} from "components/common/table/types";
-import useConfirm from "hooks/use-dialog";
-import { useTranslate } from "locales";
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "store/authStore";
-import { Paginated } from "types/common";
-import { AppUserCmp } from "types/user";
-import urlUtils from "utilities/urlUtils";
+import type { ColumnDefType, RowActionType, FilterValueType, ColumnTableFilterType, SearchTableFilterType } from 'src/components/common/table/types';
+
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import useConfirm from 'src/hooks/use-dialog';
+
+import api from 'src/api';
+import urlUtils from 'src/utilities/urlUtils';
+import { useAuthStore } from 'src/store/authStore';
+import { Stack, Button, useTheme } from 'src/design';
+import { permissions } from 'src/utilities/permissionUtils';
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+
+import PermissionCmp from 'src/components/PermissionCmp';
+import PageContainer from 'src/components/PageContainer';
+import { TableFilterType } from 'src/components/common/table/types';
+import ServerSideTable from 'src/components/common/table/ServerSideTable';
+
+import { type AppUserCmpType } from 'src/types/appUsers';
 
 export default () => {
   const { t } = useTranslate();
@@ -23,47 +25,25 @@ export default () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   //const [filtersVal, setFiltersVal] = useState<Record<string, string[]>>({});
-  const [filtersVal, setFiltersVal] = useState<Record<string, FilterValueType>>(
-    {}
-  );
+  const [filtersVal, setFiltersVal] = useState<Record<string, FilterValueType>>({});
   const [selected, setSelected] = useState<unknown[]>([]);
-  const [distinctValues, setDistinctValues] = useState<
-    Record<string, string[]>
-  >({
-    companyAgencyName: [],
-    role: [],
-  });
 
-  const updateDistinctValues = (data: AppUserCmp[]) => {
-    setDistinctValues((prev) => ({
-      ...prev, // Keep previous values (including companies
-    }));
-  };
-
-  const filters: SearchTableFilterType[] = [
+  const filters: (SearchTableFilterType | ColumnTableFilterType)[] = [
     {
-      id: "search",
+      id: 'search',
       type: TableFilterType.SEARCH,
     } as SearchTableFilterType,
   ];
 
   const onFilterChanged = (id: string, value: FilterValueType) => {
-    setFiltersVal((prev) => ({ ...prev, [id]: value }));
-  };
-
-  // Wrap the fetch API to intercept the response
-  const wrappedFetchApi = async (
-    params: any
-  ): Promise<Paginated<AppUserCmp>> => {
-    // Transform params if needed
-    const apiParams = {
-      ...params,
-      companyAgencyIds: params.companyAgencyIds, // This will be the array of company IDs
-    };
-
-    const response = await api.appUser.get(apiParams);
-    updateDistinctValues(response.content);
-    return response;
+    if (id === 'role' && Array.isArray(value)) {
+      setFiltersVal((prev) => ({
+        ...prev,
+        role: value.length > 0 ? value : null,
+      }));
+    } else {
+      setFiltersVal((prev) => ({ ...prev, [id]: value }));
+    }
   };
 
   const handleClick = () => {
@@ -73,85 +53,91 @@ export default () => {
   const tableRef = useRef<any>(null);
   const refreshTableData = () => tableRef.current?.refreshDataFromScratch();
 
-  const tableColumns: ColumnDefType<AppUserCmp>[] = [
+  const tableColumns: ColumnDefType<AppUserCmpType>[] = [
     {
-      id: "name",
-      label: t("Nome"),
+      id: 'name',
+      label: t(LangDictionaryEnum.APP_USER_ENTITY_TABLE_NAME),
       render: (row) => row.name,
     },
+    // {
+    //   id: 'surname',
+    //   label: t(LangDictionaryEnum.APP_USER_ENTITY_TABLE_SURNAME),
+    //   render: (row) => row.surname,
+    // },
     {
-      id: "surname",
-      label: t("Cognome"),
-      render: (row) => row.surname,
-    },
-    {
-      id: "email",
-      label: t("Email"),
+      id: 'email',
+      label: t(LangDictionaryEnum.APP_USER_ENTITY_TABLE_EMAIL),
       render: (row) => row.email,
     },
+    // {
+    //   id: 'role',
+    //   label: t(LangDictionaryEnum.APP_USER_ENTITY_TABLE_ROLE),
+    //   render: (row) => APP_USER_ROLES_LABELS[row.role],
+    //   // filterable: true,
+    //   // filterValues: distinctValues.role,
+    // },
   ];
 
-  const [getConfirmation, ConfirmationCmp] = useConfirm(
-    t("Attenzione"),
-    t("Continua")
-  );
+  const [getConfirmation, ConfirmationCmp] = useConfirm(t(LangDictionaryEnum.DIALOG_CONFIRM_ATTENTION), t(LangDictionaryEnum.DIALOG_CONFIRM_CONTINUE));
 
-  const getActions = (row: AppUserCmp) => {
-    const a: RowActionType<AppUserCmp>[] = [];
+  const getActions = (row: AppUserCmpType) => {
+    const a: RowActionType<AppUserCmpType>[] = [];
 
-    // if (permissions.appUsers.edit(user, row)) {
-    a.push({
-      label: t("Modifica"),
-      onClick: (row) => {
-        navigate(urlUtils.app.appUsers.edit(row.id));
-      },
-    });
-    // }
+    if (permissions.appUsers.edit(user, row)) {
+      a.push({
+        label: t(LangDictionaryEnum.APP_USER_EDIT_BUTTON),
+        onClick: (r) => {
+          navigate(urlUtils.app.appUsers.edit(r.id));
+        },
+      });
+    }
 
-    // if (permissions.appUsers.delete(user, row)) {
-    a.push({
-      label: t("Elimina"),
-      sx: {
-        color: theme.palette.error.main,
-      },
-      onClick: (row) => {
-        getConfirmation(t("L'operazioone è irreversibile. Continuare?")).then(
-          (res) => {
+    if (permissions.appUsers.delete(user, row)) {
+      a.push({
+        label: t(LangDictionaryEnum.APP_USER_DELETE_BUTTON),
+        sx: {
+          color: theme.palette.error.main,
+        },
+        onClick: (r) => {
+          getConfirmation(t(LangDictionaryEnum.IRREVERSIBLE_OPERATION_DIALOGUE)).then((res) => {
             if (res == true) {
-              api.appUser.del(row.id).finally(() => {
+              api.appUsers.del(r.id).finally(() => {
                 refreshTableData();
               });
             }
-          }
-        );
-      },
-    });
-    // }
+          });
+        },
+      });
+    }
 
     return a;
   };
 
   return (
-    <Container>
+    <PageContainer>
       {ConfirmationCmp}
-      <ServerSideTable
-        ref={tableRef}
-        actions={getActions}
-        columns={tableColumns}
-        fetchApi={wrappedFetchApi}
-        filters={filters}
-        filtersVal={filtersVal}
-        hideColumnHeaders={false}
-        onFilterChanged={onFilterChanged}
-        selectable={false}
-        selected={selected}
-        onSelectedRowsChanged={setSelected}
-      />
-      {/* <PermissionCmp permitted={permissions.appUsers.create(user)}> */}
-      <Button variant="contained" color="primary" onClick={handleClick}>
-        {t("Nuovo")}
-      </Button>
-      {/* </PermissionCmp> */}
-    </Container>
+      <Stack gap={2}>
+        <ServerSideTable
+          ref={tableRef}
+          actions={getActions}
+          columns={tableColumns}
+          fetchApi={api.appUsers.get}
+          filters={filters}
+          filtersVal={filtersVal}
+          hideColumnHeaders={false}
+          onFilterChanged={onFilterChanged}
+          selectable={false}
+          selected={selected}
+          onSelectedRowsChanged={setSelected}
+        />
+        <Stack flexDirection="row" justifyContent="flex-end">
+          <PermissionCmp permitted={permissions.appUsers.create(user)}>
+            <Button variant="contained" color="primary" onClick={handleClick}>
+              {t(LangDictionaryEnum.APP_USER_NEW_BUTTON)}
+            </Button>
+          </PermissionCmp>
+        </Stack>
+      </Stack>
+    </PageContainer>
   );
 };

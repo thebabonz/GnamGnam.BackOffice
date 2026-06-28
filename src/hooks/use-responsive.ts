@@ -1,5 +1,8 @@
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { useTheme, Breakpoint } from '@mui/material/styles';
+import type { Breakpoint } from 'src/design';
+
+import { useMediaQuery } from 'src/design';
+
+import { useTheme } from 'src/design';
 
 // ----------------------------------------------------------------------
 

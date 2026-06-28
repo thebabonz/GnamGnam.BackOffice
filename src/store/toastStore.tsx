@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { ReactElement, ReactNode } from 'react';
-import { generateRandomId } from 'utilities/funcUtils';
+
+import { generateRandomId } from 'src/utilities/funcUtils';
 
 type ToastOptionsType = {
   translate?: boolean;
@@ -45,15 +45,9 @@ export const useToastStore = create<StateType>((set, get) => ({
   success: (msg: string, options?: ToastOptionsType) => {
     get().toast({ content: msg, variant: 'success', options });
   },
-  warning: (msg: string, options?: ToastOptionsType) => {
-    return get().toast({ content: msg, variant: 'warning', options });
-  },
-  info: (msg: string, options?: ToastOptionsType) => {
-    return get().toast({ content: msg, variant: 'info', options });
-  },
-  error: (msg: string, options?: ToastOptionsType) => {
-    return get().toast({ content: msg, variant: 'error', options });
-  },
+  warning: (msg: string, options?: ToastOptionsType) => get().toast({ content: msg, variant: 'warning', options }),
+  info: (msg: string, options?: ToastOptionsType) => get().toast({ content: msg, variant: 'info', options }),
+  error: (msg: string, options?: ToastOptionsType) => get().toast({ content: msg, variant: 'error', options }),
   removeToast: (ids: string[]) =>
     set(() => {
       const oldMsgs = get().messages;

@@ -1,12 +1,17 @@
-import clsx from 'clsx';
 // import InfoTooltip from './InfoTooltip';
-import { ChangeEventHandler, useEffect, useState } from 'react';
-import { useField, useFormikContext } from 'formik';
+import type { ChangeEventHandler } from 'react';
 // import FormErrorMessage from './FormErrorMessage';
 // import { useAppStore } from 'store/appStore';
-import { IconButton, InputAdornment, TextField, TextFieldProps } from '@mui/material';
-import Icon from '../Icon';
-import { InputTypeEnum } from 'types/form';
+import type { TextFieldProps } from 'src/design';
+
+import { useState, useEffect } from 'react';
+import { useField, useFormikContext } from 'formik';
+
+import { TextField, IconButton, InputAdornment } from 'src/design';
+
+import { InputTypeEnum } from 'src/types/form';
+
+import Icon from '../../../design/components/GenericIcon';
 
 type PropsType = TextFieldProps & {
   name: string;
@@ -76,7 +81,6 @@ export default ({
     setPasswordVisible(!passwordVisible);
   };
 
-  // console.log(name + ' meta', meta);
   const onChange: ChangeEventHandler<any> = (e) => {
     let checkRegEx: RegExp | null = null;
     if (type === InputTypeEnum.TEXT || type === InputTypeEnum.TEXTAREA) {
@@ -105,10 +109,7 @@ export default ({
       fullWidth
       label={label}
       placeholder={placeholder}
-      value={
-        (type === InputTypeEnum.NUMBER && field.value === valueForEmptyLabel ? '' : field.value) ??
-        ''
-      }
+      value={(type === InputTypeEnum.NUMBER && field.value === valueForEmptyLabel ? '' : field.value) ?? ''}
       // as={type === InputTypeEnum.TEXTAREA ? 'textarea' : undefined}
       rows={type === InputTypeEnum.TEXTAREA ? 3 : undefined}
       disabled={disabled}
@@ -117,8 +118,8 @@ export default ({
       InputProps={{
         endAdornment:
           type === InputTypeEnum.PASSWORD ? (
-            <InputAdornment position='end'>
-              <IconButton onClick={onPasswordToggle} edge='end'>
+            <InputAdornment position="end">
+              <IconButton onClick={onPasswordToggle} edge="end">
                 <Icon icon={passwordVisible ? 'solar:eye-bold' : 'solar:eye-closed-bold'} />
               </IconButton>
             </InputAdornment>

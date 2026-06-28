@@ -1,6 +1,8 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
+import { Stack } from 'src/design';
+
 import LoadingCmp from './LoadingCmp';
-import { Stack } from '@mui/material';
 
 type PropsType = {
   loading: boolean;
@@ -18,7 +20,6 @@ export default ({ loading, children }: PropsType) => {
         <LoadingCmp />
       </Stack>
     );
-    return;
   }
   return children;
 };

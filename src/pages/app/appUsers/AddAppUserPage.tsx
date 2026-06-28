@@ -1,11 +1,8 @@
-import { Container, MenuItem, Select, SelectChangeEvent, Stack, Typography } from '@mui/material';
+import PageContainer from 'src/components/PageContainer';
+import AppUserForm from 'src/components/appUsers/AppUserForm';
 
-import AppUserForm from 'components/appUsers/AppUserForm';
-
-export default () => {
-  return (
-    <Container>
-      <AppUserForm />
-    </Container>
-  );
-};
+export default () => (
+  <PageContainer>
+    <AppUserForm />
+  </PageContainer>
+);

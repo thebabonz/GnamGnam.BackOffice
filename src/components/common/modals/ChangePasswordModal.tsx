@@ -1,19 +1,25 @@
-import { Stack } from '@mui/material';
-import api from 'api';
-import GenericModal from 'components/common/modals/GenericModal';
-import { GenericModalPropsType } from 'components/common/modals/types';
-import { LangDictionaryEnum, useTranslate } from 'locales';
-import { InputTypeEnum } from 'types/form';
+import type { ObjectSchema } from 'yup';
+import type { GenericModalPropsType } from 'src/components/common/modals/types';
+
+import { object, string } from 'yup';
+
+import { Stack } from 'src/design';
 import { LoadingButton } from '@mui/lab';
-import { ObjectSchema, object, string } from 'yup';
-import { passwordSchema } from 'utilities/validationUtils';
-import { useToastStore } from 'store/toastStore';
-import Form from 'components/common/form/Form';
-import Input from 'components/common/form/Input';
-import PasswordRequirements from 'components/common/PasswordRequirements';
+
+import api from 'src/api';
+import { useToastStore } from 'src/store/toastStore';
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+import { passwordSchema } from 'src/utilities/validationUtils';
+
+import { InputTypeEnum } from 'src/types/form';
+
+import Form from '../form/Form';
+import Input from '../form/Input';
+import GenericModal from './GenericModal';
+import PasswordRequirements from '../PasswordRequirements';
 
 type ChangePasswordType = {
-  oldPwd: string;
+  oldPWd: string;
   newPwd: string;
   newPwdConfirm: string;
 };
@@ -27,50 +33,51 @@ export default function ChangePasswordModal({ onClose, ...modalProps }: PropsTyp
   const { success, error: toastError } = useToastStore();
 
   return (
-    // TODO TRADUZIONI
-    <GenericModal
-      title={t(LangDictionaryEnum.CHANGE_TMP_PWD_TITLE)}
-      {...modalProps}
-      onClose={onClose}>
+    <GenericModal title={t(LangDictionaryEnum.CHANGE_PWD_TITLE)} {...modalProps} onClose={onClose}>
       <Form<ChangePasswordType>
-        onSubmit={(values) => {
-          return api.auth
-            .changePassword(values.oldPwd, values.newPwd)
+        onSubmit={(values) =>
+          api.auth
+            .changePassword(values.oldPWd, values.newPwd)
             .then(() => {
               onClose();
-              success(t(LangDictionaryEnum.CHANGE_PWD_OK_MESSAGE));
+              success(t(LangDictionaryEnum.CHANGE_PWD_SUCCESS));
             })
-            .catch(() => {
-              toastError(t(LangDictionaryEnum.CHANGE_PWD_KO_MESSAGE));
-            });
-        }}
+            .catch(() => {})
+        }
         validationSchema={() => validationSchema(t)}
         children={({ handleSubmit, submitting, values }) => (
-          <>
-            <Stack sx={{ textAlign: 'center' }}>
-              <Stack spacing={3} alignItems='center'>
-                <>
-                  <Input name='oldPwd' type={InputTypeEnum.PASSWORD} label={'Vecchia password'} />
-                  <Input name='newPwd' type={InputTypeEnum.PASSWORD} label={'Nuova password'} />
-                  <PasswordRequirements password={values.newPwd} />
-                  <Input
-                    name='newPwdConfirm'
-                    type={InputTypeEnum.PASSWORD}
-                    label={'Conferma nuova password'}
-                  />
-                  <LoadingButton
-                    fullWidth
-                    size='large'
-                    type='submit'
-                    variant='contained'
-                    loading={submitting}
-                    onClick={handleSubmit}>
-                    {'Modifica'}
-                  </LoadingButton>
-                </>
-              </Stack>
+          <Stack sx={{ textAlign: 'center' }}>
+            <Stack spacing={3} alignItems="center">
+              <>
+                <Input
+                  name="oldPWd"
+                  type={InputTypeEnum.PASSWORD}
+                  label={t(LangDictionaryEnum.CHANGE_PWD_FIELD_OLD_PSW)}
+                />
+                <Input
+                  name="newPwd"
+                  type={InputTypeEnum.PASSWORD}
+                  label={t(LangDictionaryEnum.CHANGE_PWD_FIELD_NEW_PSW)}
+                />
+                <PasswordRequirements password={values.newPwd} />
+                <Input
+                  name="newPwdConfirm"
+                  type={InputTypeEnum.PASSWORD}
+                  label={t(LangDictionaryEnum.CHANGE_PWD_FIELD_PSW_CONFIRM)}
+                />
+                <LoadingButton
+                  fullWidth
+                  size="large"
+                  type="submit"
+                  variant="contained"
+                  loading={submitting}
+                  onClick={handleSubmit}
+                >
+                  {t(LangDictionaryEnum.CHANGE_PWD_BUTTON_SEND)}
+                </LoadingButton>
+              </>
             </Stack>
-          </>
+          </Stack>
         )}
       />
     </GenericModal>
@@ -78,22 +85,13 @@ export default function ChangePasswordModal({ onClose, ...modalProps }: PropsTyp
 }
 
 const validationSchema: (
-  t: (s: string, placeholders?: Record<string, string | number>) => string,
+  t: (s: string, placeholders?: Record<string, string | number>) => string
 ) => ObjectSchema<ChangePasswordType> = (
-  t: (s: string, placeholders?: Record<string, string | number>) => string,
-) => {
-  return object().shape({
-    // TODO TRADUZIONI
-    oldPwd: string().required('Per favore inserisci la vecchia password'),
-    newPwd: passwordSchema(t).required(t(LangDictionaryEnum.ERROR_NEW_PASSWORD_REQUIRED))
-    .test(
-      'newPwd-not-equal-oldPwd',
-      'La nuova password non può essere uguale alla vecchia password',
-      function (value) {
-        const { oldPwd } = this.parent;
-        return value !== oldPwd;
-      },
-    ),
+  t: (s: string, placeholders?: Record<string, string | number>) => string
+) =>
+  object().shape({
+    oldPWd: string().required(t(LangDictionaryEnum.ERROR_OLD_PASSWORD_REQUIRED)),
+    newPwd: passwordSchema(t).required(t(LangDictionaryEnum.ERROR_NEW_PASSWORD_REQUIRED)),
     newPwdConfirm: string()
       .required(t(LangDictionaryEnum.ERROR_NEW_PASSWORD_CONFIRM_REQUIRED))
       .test(
@@ -102,7 +100,6 @@ const validationSchema: (
         function (value) {
           const { newPwd } = this.parent;
           return value === newPwd;
-        },
+        }
       ),
   });
-};

@@ -1,20 +1,20 @@
-import { Button, Container, useTheme } from "@mui/material";
-import api from "api";
-import ConfirmDialog from "components/common/dialogs/ConfirmDialog";
-import ServerSideTable from "components/common/table/ServerSideTable";
-import {
-  BaseTableFilterType,
-  ColumnDefType,
-  RowActionType,
-  TabTableFilterType,
-  TableFilterType,
-} from "components/common/table/types";
-import { useTranslate } from "locales";
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "store/authStore";
-import { TEMPLATE_TYPE_OPTIONS_ARRAY, TemplateCmpType } from "types/template";
-import urlUtils from "utilities/urlUtils";
+import type { TemplateCmpType } from 'src/types/template';
+import type { ColumnDefType, RowActionType, TabTableFilterType, BaseTableFilterType } from 'src/components/common/table/types';
+
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import api from 'src/api';
+import { useTranslate } from 'src/locales';
+import urlUtils from 'src/utilities/urlUtils';
+import { useAuthStore } from 'src/store/authStore';
+import { Button, useTheme, Container } from 'src/design';
+
+import { TableFilterType } from 'src/components/common/table/types';
+import ConfirmDialog from 'src/components/common/dialogs/ConfirmDialog';
+import ServerSideTable from 'src/components/common/table/ServerSideTable';
+
+import { TEMPLATE_TYPE_OPTIONS_ARRAY } from 'src/types/template';
 
 export default () => {
   const { t } = useTranslate();
@@ -24,8 +24,7 @@ export default () => {
   const [filtersVal, setFiltersVal] = useState<Record<string, unknown[]>>({});
   const [selected, setSelected] = useState<unknown[]>([]);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [templateToDelete, setTemplateToDelete] =
-    useState<TemplateCmpType | null>(null);
+  const [templateToDelete, setTemplateToDelete] = useState<TemplateCmpType | null>(null);
 
   const navigate = useNavigate();
 
@@ -42,7 +41,7 @@ export default () => {
 
   const handleDeleteConfirm = () => {
     if (templateToDelete) {
-      api.template
+      api.templates
         .remove(templateToDelete.id)
         .then(() => {
           refreshTableData();
@@ -50,7 +49,7 @@ export default () => {
           setTemplateToDelete(null);
         })
         .catch((error) => {
-          console.error("Error deleting template:", error);
+          console.error('Error deleting template:', error);
           // Optionally show error message
         });
     }
@@ -67,12 +66,10 @@ export default () => {
 
   const tableColumns: ColumnDefType<TemplateCmpType>[] = [
     {
-      id: "type",
-      label: t("Tipo"),
+      id: 'type',
+      label: t('Tipo'),
       render: (row) => {
-        const typeOption = TEMPLATE_TYPE_OPTIONS_ARRAY.find(
-          (opt) => opt.key === row.type
-        );
+        const typeOption = TEMPLATE_TYPE_OPTIONS_ARRAY.find((opt) => opt.key === row.type);
         return typeOption ? t(typeOption.value) : row.type;
       },
     },
@@ -82,18 +79,18 @@ export default () => {
     const a: RowActionType<TemplateCmpType>[] = [];
 
     a.push({
-      label: t("Modifica"),
-      onClick: (row) => {
-        navigate(urlUtils.app.templates.edit(row.id));
+      label: t('Modifica'),
+      onClick: (r) => {
+        navigate(urlUtils.app.templates.edit(r.id));
       },
     });
 
     a.push({
-      label: t("Elimina"),
+      label: t('Elimina'),
       sx: {
         color: theme.palette.error.main,
       },
-      onClick: (row) => handleDeleteClick(row),
+      onClick: (r) => handleDeleteClick(r),
     });
 
     return a;
@@ -101,7 +98,7 @@ export default () => {
 
   const filters: BaseTableFilterType[] = [
     {
-      id: "type",
+      id: 'type',
       type: TableFilterType.TAB,
       values: [],
     } as TabTableFilterType,
@@ -113,7 +110,7 @@ export default () => {
         ref={tableRef}
         actions={getActions}
         columns={tableColumns}
-        fetchApi={api.template.get}
+        fetchApi={api.templates.get}
         filters={filters}
         filtersVal={filtersVal}
         hideColumnHeaders={false}
@@ -123,21 +120,17 @@ export default () => {
         onSelectedRowsChanged={setSelected}
       />
       <Button variant="contained" color="primary" onClick={handleClick}>
-        {t("Nuovo")}
+        {t('Nuovo')}
       </Button>
 
       <ConfirmDialog
         open={deleteDialogOpen}
         onClose={handleDeleteCancel}
-        title={t("Attenzione")}
-        content={t("Sei sicuro di voler eliminare il template?")}
+        title={t('Attenzione')}
+        content={t('Sei sicuro di voler eliminare il template?')}
         action={
-          <Button
-            variant="contained"
-            color="error"
-            onClick={handleDeleteConfirm}
-          >
-            {t("Elimina")}
+          <Button variant="contained" color="error" onClick={handleDeleteConfirm}>
+            {t('Elimina')}
           </Button>
         }
       />

@@ -1,6 +1,9 @@
-import { Stack, Theme } from '@mui/material';
-import { ReactNode } from 'react';
-import Icon from './Icon';
+import type { ReactNode } from 'react';
+
+import { Stack } from 'src/design';
+import { type Theme } from 'src/design';
+
+import Icon from '../../design/components/GenericIcon';
 
 type LineListElemPropsType = {
   icon: string;
@@ -9,18 +12,11 @@ type LineListElemPropsType = {
   iconColor?: string | ((theme: Theme) => readonly string[] | string | undefined);
 };
 
-const LineListElem = ({
-  icon,
-  children,
-  iconWidth = 24,
-  iconColor = (theme: Theme) => theme.palette.common.black,
-}: LineListElemPropsType) => {
-  return (
-    <Stack direction='row' spacing={2} alignItems={'center'}>
-      <Icon icon={icon} width={iconWidth} color={iconColor} />
-      <div>{children}</div>
-    </Stack>
-  );
-};
+const LineListElem = ({ icon, children, iconWidth = 24, iconColor = (theme: Theme) => theme.palette.common.black }: LineListElemPropsType) => (
+  <Stack direction="row" spacing={2} alignItems="center">
+    <Icon icon={icon} width={iconWidth} color={iconColor} />
+    <div>{children}</div>
+  </Stack>
+);
 
 export default LineListElem;

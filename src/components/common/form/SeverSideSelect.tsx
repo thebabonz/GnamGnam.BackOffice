@@ -1,13 +1,12 @@
-import { Autocomplete, CircularProgress, TextField } from '@mui/material';
-import api from 'api';
-import { BasePaginatedRequestType } from 'api/common';
-import { RenderHelpersPropsType } from 'components/common/form/Form';
-import LoadingWrapper from 'components/common/LoadingWrapper';
-import { useField } from 'formik';
-import { LangDictionaryEnum, useTranslate } from 'locales';
-import { useEffect, useMemo, useState } from 'react';
-import { Paginated } from 'types/common';
-import { getNestedProperty } from 'utilities/funcUtils';
+import type { Paginated } from 'src/types/common';
+import type { BasePaginatedRequestType } from 'src/api/common';
+import type { RenderHelpersPropsType } from 'src/components/common/form/Form';
+
+import { useMemo, useState, useEffect } from 'react';
+
+import { getNestedProperty } from 'src/utilities/funcUtils';
+import { useTranslate, LangDictionaryEnum } from 'src/locales';
+import { TextField, Autocomplete, CircularProgress } from 'src/design';
 
 type Props<T> = {
   idKey?: string;
@@ -20,16 +19,7 @@ type Props<T> = {
   disabled?: boolean;
 };
 
-export default function ServerSideSelect<T>({
-  idKey = 'id',
-  name,
-  label,
-  helpers,
-  multiple,
-  fetchApi,
-  getOptionLabel,
-  disabled = false,
-}: Props<T>) {
+export default function ServerSideSelect<T>({ idKey = 'id', name, label, helpers, multiple, fetchApi, getOptionLabel, disabled = false }: Props<T>) {
   const { t } = useTranslate();
 
   const [optsLoading, setOptsLoading] = useState(true);
@@ -77,23 +67,20 @@ export default function ServerSideSelect<T>({
     return [];
   };
 
-  const selectedData = useMemo(() => {
-    return getCurrentSelectedValue();
-  }, [data, (helpers.values as any)?.[name]]);
+  const selectedData = useMemo(() => getCurrentSelectedValue(), [data, (helpers.values as any)?.[name]]);
 
   if (disabled) {
     return (
       <TextField
         fullWidth
         value={selectedData.map((o) => getOptionLabel(o, getObjectKey(o))).join(',')}
-        disabled={true}
+        disabled
         label={label != null ? t(label) : undefined}
         placeholder={t(LangDictionaryEnum.SEARCH_SELECT_PLACEHOLDER)}
       />
     );
   }
 
-  // console.log('value', getNestedProperty(helpers.values, name), name, helpers.values);
   return (
     <Autocomplete
       // sx={{ width: 300 }}
@@ -113,10 +100,9 @@ export default function ServerSideSelect<T>({
             selValue = getObjectVal(v);
           }
         }
-        console.log('onChange', name, selValue);
         helpers.setFieldValue(name, selValue);
       }}
-      isOptionEqualToValue={(option, value) => {
+      isOptionEqualToValue={(option, value) =>
         // console.log(
         //   'isOptionEqualToValue',
         //   option,
@@ -125,8 +111,8 @@ export default function ServerSideSelect<T>({
         //   getObjectKey(value),
         //   getObjectKey(option) === getObjectKey(value),
         // );
-        return getObjectKey(option) === getObjectKey(value);
-      }}
+        getObjectKey(option) === getObjectKey(value)
+      }
       getOptionLabel={(o) => getOptionLabel(o, getObjectKey(o))}
       options={disabled ? selectedData : data}
       // disabled={disabled}
@@ -147,7 +133,7 @@ export default function ServerSideSelect<T>({
             ...params?.InputProps,
             endAdornment: (
               <>
-                {optsLoading ? <CircularProgress color='inherit' size={20} /> : null}
+                {optsLoading ? <CircularProgress color="inherit" size={20} /> : null}
                 {params?.InputProps?.endAdornment}
               </>
             ),

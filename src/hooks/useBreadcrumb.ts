@@ -1,12 +1,13 @@
+import type { RouteType } from 'src/routes';
 // import { CrumbsType } from '../components'
 // import { RouteType } from '../types/routes'
 // import { getWithRep } from '../utilities'
-import { CrumbsType } from 'components/page/BreadcrumbNavigation';
-import _ from 'lodash';
-import { useEffect, useMemo } from 'react';
+import type { CrumbsType } from 'src/components/page/BreadcrumbNavigation';
+
+import { useMemo } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
-import { RouteType } from 'routes';
-import { getWithRep } from 'utilities/funcUtils';
+
+import { getWithRep } from 'src/utilities/funcUtils';
 
 type PropsType = {
   routes: RouteType[];

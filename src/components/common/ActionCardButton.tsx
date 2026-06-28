@@ -1,6 +1,7 @@
-import { StackProps } from '@mui/material/Stack';
 
-import { ColorSchema } from 'theme/palette';
+import type { StackProps } from 'src/design';
+import type { PaletteColorKey } from 'src/design/theme';
+
 import BaseActionCardButton from './BaseActionCardButton';
 
 // ----------------------------------------------------------------------
@@ -10,7 +11,7 @@ interface Props extends StackProps {
   title: string;
   selected?: string;
   onClick: () => void;
-  color?: ColorSchema;
+  color?: PaletteColorKey;
 }
 
 export default function ActionCardButton({

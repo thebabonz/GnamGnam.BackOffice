@@ -1,4 +1,4 @@
-import { FormHelperText } from '@mui/material'
+import { FormHelperText } from "src/design"
 
 export interface Props {
   error: any // MEMO: oggetto usato da formik
@@ -10,8 +10,6 @@ export interface Props {
     )
   );
 }; */
-export default ({ error }: Props) => {
-  return (
-    error && /* formik.touched[name] &&  */ <FormHelperText error={true}>{error}</FormHelperText>
+export default ({ error }: Props) => (
+    error && /* formik.touched[name] &&  */ <FormHelperText error>{error}</FormHelperText>
   )
-}

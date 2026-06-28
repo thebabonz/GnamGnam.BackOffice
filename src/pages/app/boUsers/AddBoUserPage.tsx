@@ -1,10 +1,8 @@
-import { Container } from '@mui/material';
-import BoUserForm from 'components/boUsers/BoUserForm';
+import PageContainer from 'src/components/PageContainer';
+import BoUserForm from 'src/components/boUsers/BoUserForm';
 
-export default () => {
-  return (
-    <Container>
-      <BoUserForm></BoUserForm>
-    </Container>
-  );
-};
+export default () => (
+  <PageContainer>
+    <BoUserForm />
+  </PageContainer>
+);

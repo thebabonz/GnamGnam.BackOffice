@@ -1,14 +1,14 @@
-import { useParams } from 'routes/hooks/use-params';
+import { useParams } from 'src/routes/hooks/use-params';
 
-import AppUserForm from 'components/appUsers/AppUserForm';
-import { Container } from '@mui/material';
+import PageContainer from 'src/components/PageContainer';
+import AppUserForm from 'src/components/appUsers/AppUserForm';
 
 export default () => {
   const { id } = useParams();
 
   return (
-    <Container>
+    <PageContainer>
       <AppUserForm id={id} />
-    </Container>
+    </PageContainer>
   );
 };
